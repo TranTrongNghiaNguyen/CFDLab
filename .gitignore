@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environment
+venv/
+.venv/
+cfd_env/
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# VS Code
+.vscode/
+
+# Linux
+*~
+
+# Logs
+*.log
+
+# Output
+output/
+results/
+
+# Mesh
+*.vtu
+*.vtk
+*.pvtu
+*.pvd
+
+# SU2
+history.csv
+surface_flow.csv
+flow.vtu
+
+# Nektar++
+*.fld
+*.chk

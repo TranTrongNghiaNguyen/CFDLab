@@ -1,0 +1,6 @@
+cadquery
+build123d
+gmsh
+pygmsh
+trimesh
+numpy-stl

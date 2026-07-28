@@ -1,0 +1,125 @@
+0000000000000000000000000000000000000000 7919b85beb776d1ed8cc6d5b409dd04352e4dedf Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783700318 +0700	commit (initial): Initial CFDLab project structure
+7919b85beb776d1ed8cc6d5b409dd04352e4dedf 7497620d76af1e37286e1e292ee9ae4580e07f9d Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783702301 +0700	commit: Add core utility modules
+7497620d76af1e37286e1e292ee9ae4580e07f9d 88124eab6571726de006e02db9fdbca9eafbf5ea Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783741673 +0700	commit: Add SU2 solver interface
+88124eab6571726de006e02db9fdbca9eafbf5ea d8e039b7094019c5cb474d3e863f239e59ef3c32 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783742753 +0700	commit: Implement SU2 executable interface
+d8e039b7094019c5cb474d3e863f239e59ef3c32 0cd38c0e9cd65d63b5b095ff51ff81041701725b Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783746947 +0700	commit: Implement SU2 results reader
+0cd38c0e9cd65d63b5b095ff51ff81041701725b 22ce89c20d8c787f8e4ae4e975edbdcacc46c4fa Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783748299 +0700	commit: Integrate SU2 results into SU2Case
+22ce89c20d8c787f8e4ae4e975edbdcacc46c4fa 8eddc73ff125b300c03f4df1316f57c7665c828a Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783749512 +0700	commit: Add residual plotting for SU2 cases
+8eddc73ff125b300c03f4df1316f57c7665c828a 69554ab28626536eb4b0d380950f684e1775f2f1 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783751909 +0700	commit: Refactor plotting into post module
+69554ab28626536eb4b0d380950f684e1775f2f1 7d3135c061a2e6998f2a86b8f605bb98340f6767 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783752958 +0700	commit: Add project vision document
+7d3135c061a2e6998f2a86b8f605bb98340f6767 51300a66e857ce23b53783aff944714d84b35662 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783754948 +0700	commit: Implement PyVista viewer
+51300a66e857ce23b53783aff944714d84b35662 6647e3348beac4817c3d5f691f823add5188da78 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783764567 +0700	commit: Add airfoil geometry visualization
+6647e3348beac4817c3d5f691f823add5188da78 6d16224a2dc8f2708c3aa3e5fe3239307b6df2a0 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783765296 +0700	commit: Add airfoil geometry metrics
+6d16224a2dc8f2708c3aa3e5fe3239307b6df2a0 775857892cbbe4bc2a41df4ef94f4be00cf0aa1d Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783774737 +0700	commit: Add geometry repair module
+775857892cbbe4bc2a41df4ef94f4be00cf0aa1d ef4775a0c071005d9c51a763e8d00678b60b6359 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783776489 +0700	commit: Add geometry validation module
+ef4775a0c071005d9c51a763e8d00678b60b6359 10089d513a87b276d92b379f5e09fdc883444f4a Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783777140 +0700	commit: Add geometry transformation module
+10089d513a87b276d92b379f5e09fdc883444f4a d65c65176e21b21ad659b28946bb2331a59078f7 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783777783 +0700	commit: Add geometry interpolation module
+d65c65176e21b21ad659b28946bb2331a59078f7 4089177b151169e1e08f469cf6b8e3b195f3dc84 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783826302 +0700	commit: test: expand Airfoil pytest coverage
+4089177b151169e1e08f469cf6b8e3b195f3dc84 af469ada7e122d2633a772e14c509d4e6d832aea Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783854107 +0700	commit: Complete Geometry Kernel V1.1 with 290 passing tests
+af469ada7e122d2633a772e14c509d4e6d832aea 0729c58ae5faf264f528fbaea299f16a2bd50956 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783855006 +0700	commit: Complete Geometry Kernel v1.1
+0729c58ae5faf264f528fbaea299f16a2bd50956 88ba5d9403accc8e8b26d8952bacb523db4a06e8 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783875891 +0700	commit: Complete AirfoilDataset facade
+88ba5d9403accc8e8b26d8952bacb523db4a06e8 45883dfe396b96465971e1a51a44a4a8516beeac Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783954038 +0700	commit: Add DatasetProvider and UIUCProvider architecture
+45883dfe396b96465971e1a51a44a4a8516beeac ee2928fa2d85a4ace0e6304b3c76cf449495c2b4 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1783956010 +0700	commit: Add LocalFolderProvider implementation
+ee2928fa2d85a4ace0e6304b3c76cf449495c2b4 bbf7dddcb80071ecfeb061d696969013a1d590cc Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784044233 +0700	commit: Complete provider architecture
+bbf7dddcb80071ecfeb061d696969013a1d590cc 12203afa1fc0ec0c0a9ebf60939eba5b984914c1 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784047994 +0700	commit: Implement DownloadManager
+12203afa1fc0ec0c0a9ebf60939eba5b984914c1 e45447a139e378abc0ff5a09f8769b1c666e395f Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784089062 +0700	commit: Implement CacheManager
+e45447a139e378abc0ff5a09f8769b1c666e395f fb1f608f1f63e24f9695d114c7c906a828d89616 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784196354 +0700	commit: Implement MultiProvider
+fb1f608f1f63e24f9695d114c7c906a828d89616 7b8c936e345544f1d34eec27d1ab9f7de6c92e8d Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784204489 +0700	commit: Integrate MultiProvider into AirfoilDataset
+7b8c936e345544f1d34eec27d1ab9f7de6c92e8d bcfbc4a193f8a99e78ba9e7e27f8bffde90a0ed8 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784206789 +0700	commit: Implement canonical airfoil name normalization
+bcfbc4a193f8a99e78ba9e7e27f8bffde90a0ed8 b9003c87a9a1d6b1d7a55ce130fd52e86eed0c46 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784208049 +0700	commit: Implement MirrorManager first-available strategy
+b9003c87a9a1d6b1d7a55ce130fd52e86eed0c46 3c5e857e3301c5dc81eee34dad8043daa3d5e49d Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784214335 +0700	commit: Complete airfoil resolution pipeline
+3c5e857e3301c5dc81eee34dad8043daa3d5e49d 2cb00151968f8e5f59a869523df3f9cfbe646090 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784214611 +0700	commit: Document airfoil architecture decisions
+2cb00151968f8e5f59a869523df3f9cfbe646090 d9242bb2818f729a48e01a214324620886c31814 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784257869 +0700	commit: Implement GeometryModel v1.0
+d9242bb2818f729a48e01a214324620886c31814 aad907ea55bedb100bb2124eb3a19dd0d1e604e5 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784258494 +0700	commit: Implement GeometryRepository v1.0
+aad907ea55bedb100bb2124eb3a19dd0d1e604e5 8d4c419a7e6325ba97b26252071ef7ce34422be0 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784258854 +0700	commit: Add GeometryRepository robustness tests
+8d4c419a7e6325ba97b26252071ef7ce34422be0 98e63db4a78d073fbd81e50340d7c7258ba4a2fb Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784260797 +0700	commit: Implement GeometryDataset with robustness tests
+98e63db4a78d073fbd81e50340d7c7258ba4a2fb c07f04d871ba08513fe697b16b172b759a086d61 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784261444 +0700	commit: Implement GeometryProvider v1.0
+c07f04d871ba08513fe697b16b172b759a086d61 9da652f621c95eb39172083d028789fd64d49ee1 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784263418 +0700	commit: Implement GeometryManager v1.0
+9da652f621c95eb39172083d028789fd64d49ee1 7ce27ef457838f025f0f39660a39c1269277311c Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784264247 +0700	commit: Implement GeometryCache v1.0
+7ce27ef457838f025f0f39660a39c1269277311c 469ee28b2e6458aaeb092eb2d29b532bb43e0836 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784264938 +0700	commit: Implement GeometryIO v1.0
+469ee28b2e6458aaeb092eb2d29b532bb43e0836 37fb4f75435f94e9280643467988c9fd7b9758d6 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784265609 +0700	commit: Implement STEPIO v1.0
+37fb4f75435f94e9280643467988c9fd7b9758d6 e544096f243212776864e554bbc86ab6f5a5d24a Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784266076 +0700	commit: Implement STEPProvider v1.0
+e544096f243212776864e554bbc86ab6f5a5d24a 0d155f00bc77ab716817556d74d38d8c3a86d9b2 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784266674 +0700	commit: Implement GeometryFactory v1.0
+0d155f00bc77ab716817556d74d38d8c3a86d9b2 41e31c7d4d37681eac928adbc31d0e18049f2602 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784268925 +0700	commit: Setup OpenCascade backend
+41e31c7d4d37681eac928adbc31d0e18049f2602 540072adaf4197fe47f397afb100c6e3146ce027 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784269898 +0700	commit: Add CAD test assets
+540072adaf4197fe47f397afb100c6e3146ce027 b2c19c83edde10f440266e49ba49f2a754ab5935 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784270751 +0700	commit: Implement STEP reader
+b2c19c83edde10f440266e49ba49f2a754ab5935 bf3383cde1e536536e48cc6035662fe105914d23 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784273347 +0700	commit: Implement STEP provider
+bf3383cde1e536536e48cc6035662fe105914d23 59e4bf2f7b5734ecc12f32d850fc474290a6021f Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784273834 +0700	commit: Support OpenCascade geometry in GeometryFactory
+59e4bf2f7b5734ecc12f32d850fc474290a6021f 106f6ea999a4d6063d263c648daca56b7e124c26 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784274883 +0700	commit: Integrate GeometryFactory into STEP provider
+106f6ea999a4d6063d263c648daca56b7e124c26 cdbd7029b00b90328a4423c70de64fe5ec5b3c2d Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784276773 +0700	commit: Enhance geometry factory with metadata support
+cdbd7029b00b90328a4423c70de64fe5ec5b3c2d 4c78c2fc9af151363c815cd23075e8d3a42f0df6 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784277817 +0700	commit: Complete STEP geometry import workflow
+4c78c2fc9af151363c815cd23075e8d3a42f0df6 73d38557f31fde7293e44a62c45bd4e348577403 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784280330 +0700	commit: Add OpenCascade bounding box analyzer
+73d38557f31fde7293e44a62c45bd4e348577403 94c58b1e714c8b2ec339b47d9b89eadfeeaefe14 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784280897 +0700	commit: Add OpenCascade geometry analysis services
+94c58b1e714c8b2ec339b47d9b89eadfeeaefe14 b2c754f4939c6c32cfe02934a1184c304964aac5 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784281870 +0700	commit: Refactor OpenCascade geometry analyzer
+b2c754f4939c6c32cfe02934a1184c304964aac5 fb8f65c7f37ffd51f30d28a091def9a12eb08f1c Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784283668 +0700	commit: feat(mesh): implement mesh domain core
+fb8f65c7f37ffd51f30d28a091def9a12eb08f1c 64341c72eeb45f25961f9e8ac22c1a891145fe1a Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784283775 +0700	commit: feat(mesh): implement mesh core architecture
+64341c72eeb45f25961f9e8ac22c1a891145fe1a d786c519a75d53ff2142e29c4a66e3fb1bd0a355 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784304584 +0700	commit: feat(mesh): add MeshProvider interface
+d786c519a75d53ff2142e29c4a66e3fb1bd0a355 49df27f1a3066bc5697b2a31f03c55b878eb3455 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784304730 +0700	commit: feat(mesh): add GmshProvider adapter
+49df27f1a3066bc5697b2a31f03c55b878eb3455 b301dab88e3c01e4162252576c892a7d23af3c4e Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784304837 +0700	commit: feat(mesh): add OpenFOAMProvider adapter
+b301dab88e3c01e4162252576c892a7d23af3c4e 3373ebd5c6fba9f4d2aae01fb990ca5deb2db248 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784304879 +0700	commit: feat(mesh): add VTKProvider adapter
+3373ebd5c6fba9f4d2aae01fb990ca5deb2db248 973d61e945d4e69aa4d3e6b076e3db3de353072f Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784304930 +0700	commit: feat(mesh): add CGNSProvider adapter
+973d61e945d4e69aa4d3e6b076e3db3de353072f 10605979213b8aab10fce106457d60b6d78b76cf Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784305189 +0700	commit: feat(mesh): add MeshAnalyzer skeleton
+10605979213b8aab10fce106457d60b6d78b76cf 4adafe3b0fd633559c7394de401040571f6e0c9c Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784305231 +0700	commit: feat(mesh): add MeshStatistics skeleton
+4adafe3b0fd633559c7394de401040571f6e0c9c ce326f69296a50592c7fb935368be558866c0273 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784305256 +0700	commit: feat(mesh): add MeshQuality skeleton
+ce326f69296a50592c7fb935368be558866c0273 d20ec621d702dc8fabc88210f9eeb69a54fc8152 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784364953 +0700	commit: feat(mesh): implement mesh analysis metrics
+d20ec621d702dc8fabc88210f9eeb69a54fc8152 e4736441104368667c3131d67f53d3de450acdf0 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784365046 +0700	commit: feat(mesh): add MeshRefiner orchestration
+e4736441104368667c3131d67f53d3de450acdf0 bbfa4d5885f1096b9c9a7392d886585b1f474242 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784365083 +0700	commit: feat(mesh): add MeshPartitioner orchestration
+bbfa4d5885f1096b9c9a7392d886585b1f474242 64bf3308bddbfa48f37ffc49fb05df1cdc07cea2 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784365111 +0700	commit: feat(mesh): add MeshConverter orchestration
+64bf3308bddbfa48f37ffc49fb05df1cdc07cea2 3961904c855954eb7c5264b2a0085f3184330958 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784365136 +0700	commit: docs(mesh): mark module roadmap complete
+3961904c855954eb7c5264b2a0085f3184330958 582076b1f818c52f26a8ff39d111eecc64ca7216 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784365205 +0700	commit: feat(field): add FieldModel
+582076b1f818c52f26a8ff39d111eecc64ca7216 36e4c375482b350210c9b17a506bec8729b30298 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784365239 +0700	commit: feat(boundary): add BoundaryModel
+36e4c375482b350210c9b17a506bec8729b30298 213ae2fc86435df5d53dfd9b602736079e6e5ce9 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784368119 +0700	commit: feat(mesh): introduce MeshProvider abstraction
+213ae2fc86435df5d53dfd9b602736079e6e5ce9 a80a1906e871df802a1e66aef066cc8f8918b922 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784368583 +0700	commit: feat(mesh): introduce GmshProvider
+a80a1906e871df802a1e66aef066cc8f8918b922 b527c99873330971a81a5c79084f3aefa3275aed Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784368999 +0700	commit: feat(mesh): introduce OpenFOAMProvider
+b527c99873330971a81a5c79084f3aefa3275aed 2719539b2c6e8d97b91d14b0727a540788f8dcd1 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784369343 +0700	commit: feat(mesh): introduce VTKProvider
+2719539b2c6e8d97b91d14b0727a540788f8dcd1 028b87b2cbfb6e914089ded192c5a38ce01fbb0f Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784369685 +0700	commit: feat(mesh): introduce CGNSProvider
+028b87b2cbfb6e914089ded192c5a38ce01fbb0f fd32473a537cbd9e850bf0cc91b0066199928fc3 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784369939 +0700	commit: feat(mesh): introduce MeshAnalyzer
+fd32473a537cbd9e850bf0cc91b0066199928fc3 5eaa9ec61ca240aa91b9fed97dafc034d0952b14 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784370157 +0700	commit: feat(mesh): introduce MeshStatistics
+5eaa9ec61ca240aa91b9fed97dafc034d0952b14 454758aaabd4ca0219a3d154c211e1825da16569 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784370428 +0700	commit: feat(mesh): introduce MeshQuality
+454758aaabd4ca0219a3d154c211e1825da16569 36d54038a3263fc9068bf28de9b5ff92aa327cdc Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784370607 +0700	commit: feat(mesh): introduce MeshRefiner
+36d54038a3263fc9068bf28de9b5ff92aa327cdc b71b21f92f5419930038be6a22addc69fcb8c806 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784370875 +0700	commit: feat(mesh): introduce MeshPartitioner
+b71b21f92f5419930038be6a22addc69fcb8c806 6c474d23298ffc88eb060cf1c1d97f4eceee2d07 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784371019 +0700	commit: feat(mesh): introduce MeshConverter
+6c474d23298ffc88eb060cf1c1d97f4eceee2d07 cd4327dec8dfd1a2590d2ca9df67de3fb340dd56 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784372151 +0700	commit: Add MaterialModel skeleton
+cd4327dec8dfd1a2590d2ca9df67de3fb340dd56 8dd757594709591fc9d43b599d81e625ce87cc3e Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784372391 +0700	commit: Add MaterialFactory skeleton
+8dd757594709591fc9d43b599d81e625ce87cc3e e04d137d6f0e473e6e62c0a45f31aa876ac69865 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784372543 +0700	commit: Add MaterialManager skeleton
+e04d137d6f0e473e6e62c0a45f31aa876ac69865 32178fd9e4341aef157368a0fe330f354fc41fa8 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784372740 +0700	commit: Add MaterialRepository skeleton
+32178fd9e4341aef157368a0fe330f354fc41fa8 0564c0db55e4b894ed776dd3090de39c516a7a67 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784376014 +0700	commit: Add MaterialIO skeleton
+0564c0db55e4b894ed776dd3090de39c516a7a67 225850ff74620e50dddb3221ad8a1ee8e7d7fccc Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784376241 +0700	commit: Add MaterialProvider skeleton
+225850ff74620e50dddb3221ad8a1ee8e7d7fccc f6a453ce5e8152a5408b7f7c0bb7e83f73cfa341 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784378569 +0700	commit: Add BoundaryModel skeleton
+f6a453ce5e8152a5408b7f7c0bb7e83f73cfa341 07aac71b7691ace4963b6a93ec81e9f3714b469a Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784378849 +0700	commit: Add BoundaryFactory skeleton
+07aac71b7691ace4963b6a93ec81e9f3714b469a a3ad6642c44fe9186d323899d0f0a06d6e6443e0 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784379185 +0700	commit: Add BoundaryManager skeleton
+a3ad6642c44fe9186d323899d0f0a06d6e6443e0 79342dd1d6d8dd29d74304c8bf4427d4c5a5fcb6 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784379267 +0700	commit: Add BoundaryRepository skeleton
+79342dd1d6d8dd29d74304c8bf4427d4c5a5fcb6 d39ea8e1142017020c1e55d491fb89a5d50ddf78 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784379308 +0700	commit: Add BoundaryIO skeleton
+d39ea8e1142017020c1e55d491fb89a5d50ddf78 8cc933435a5d001762dd2d2e81bf638fc886d956 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784379356 +0700	commit: Add BoundaryProvider skeleton
+8cc933435a5d001762dd2d2e81bf638fc886d956 ebe93703d8366669aea89f22b9f5bde5ce027c61 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784379492 +0700	commit: Add FieldModel skeleton
+ebe93703d8366669aea89f22b9f5bde5ce027c61 621e2efdd06f1b6fe149c2f9a046818937b37e75 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784379951 +0700	commit: Add FieldFactory skeleton
+621e2efdd06f1b6fe149c2f9a046818937b37e75 e1759ac4a0d3e3f52b797af31a38eef628bb96a7 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784379999 +0700	commit: Add FieldManager skeleton
+e1759ac4a0d3e3f52b797af31a38eef628bb96a7 deb97929d995f809c6320a1165274031f2570c99 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784380043 +0700	commit: Add FieldRepository skeleton
+deb97929d995f809c6320a1165274031f2570c99 ac74426a0977e6108d967744050d99473f387f1c Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784380089 +0700	commit: Add FieldIO skeleton
+ac74426a0977e6108d967744050d99473f387f1c 61a1166b78928f7d524656e1c86c47cf66cb4a42 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784380132 +0700	commit: Add FieldProvider skeleton
+61a1166b78928f7d524656e1c86c47cf66cb4a42 8540b3a80570f990689a8a01e98ae1babc161b11 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784380243 +0700	commit: Add PhysicsModel skeleton
+8540b3a80570f990689a8a01e98ae1babc161b11 a391801e17120d216ac47de20ed9085ec66ff120 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784380306 +0700	commit: Add PhysicsFactory skeleton
+a391801e17120d216ac47de20ed9085ec66ff120 d82f21dc5c4565746155f9f92bed8bc38fc36bcb Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784380368 +0700	commit: Add PhysicsManager skeleton
+d82f21dc5c4565746155f9f92bed8bc38fc36bcb 3da40c67376a5041f53d33615f4e6c3efc07bb3d Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784380423 +0700	commit: Add PhysicsRepository skeleton
+3da40c67376a5041f53d33615f4e6c3efc07bb3d ee200233c5df5879eaa0e2f692b0bab4b2aaf4ab Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784380473 +0700	commit: Add PhysicsIO skeleton
+ee200233c5df5879eaa0e2f692b0bab4b2aaf4ab b743109dc82bb0f0b3f89ba4debd94fb44ed65d6 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784380516 +0700	commit: Add PhysicsProvider skeleton
+b743109dc82bb0f0b3f89ba4debd94fb44ed65d6 72c12f786ac9efda6fe166c97387b4abbe24fbd0 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784380978 +0700	commit: Add MaterialFactory.create()
+72c12f786ac9efda6fe166c97387b4abbe24fbd0 73591683f02dda4c85d8ec476d3e72922a874dc0 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784381430 +0700	commit: Implement MaterialRepository CRUD operations
+73591683f02dda4c85d8ec476d3e72922a874dc0 36a7cdfd840deb8feffcc7d3119590dfaf8e4019 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784381683 +0700	commit: Implement MaterialManager API
+36a7cdfd840deb8feffcc7d3119590dfaf8e4019 fe4c4a135e6a2d288671dcb4eb47c213076073c8 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784383174 +0700	commit: Implement Boundary behavior
+fe4c4a135e6a2d288671dcb4eb47c213076073c8 f1f2f3da8fba9ca28158c3df90264c874d8ed7f7 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784383886 +0700	commit: Implement Field behavior
+f1f2f3da8fba9ca28158c3df90264c874d8ed7f7 e64ef4ad797ec46e5a79351be51ae005f299f32c Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784385872 +0700	commit: Implement Physics behavior
+e64ef4ad797ec46e5a79351be51ae005f299f32c 35708e9b60129eee8d3093ef8cd4bdd872509707 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784386345 +0700	commit: Refactor repositories using generic base repository
+35708e9b60129eee8d3093ef8cd4bdd872509707 4c41a1477536e10642f216461d0aba1da8451e42 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784448818 +0700	commit: Add CFDProject aggregate root relationships
+4c41a1477536e10642f216461d0aba1da8451e42 9b99f6ed2a484d06c18ddbe4976e8e6c123a931a Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784451089 +0700	commit: Finalize Project module and restore regression suite
+9b99f6ed2a484d06c18ddbe4976e8e6c123a931a 4bb4bd17f4560c8ea8984d93ea4771cb714e8804 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784459071 +0700	commit: Implement CFDCase model, factory, repository and manager
+4bb4bd17f4560c8ea8984d93ea4771cb714e8804 f080687b7f73dafcacdceae759f42326382716b2 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784536703 +0700	commit: feat(project): add case, solver and results relationships
+f080687b7f73dafcacdceae759f42326382716b2 319146c2ca4ae01027bab50a9d485622bb1dd392 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784569224 +0700	commit: Refactor simulation service with dependency injection and add workflow integration test
+319146c2ca4ae01027bab50a9d485622bb1dd392 31198da1c5b89fff969ee9067d9fe17cbe50712c Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784797813 +0700	commit: Add results workflow step and integrate dependency injection
+31198da1c5b89fff969ee9067d9fe17cbe50712c 08cafcd092e8fd866a44ba15d057d2029352ade4 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784798498 +0700	commit: Refactor results handling into simulation service
+08cafcd092e8fd866a44ba15d057d2029352ade4 09e7546b85a1c614e3430e6e07241c88612d5d7b Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784799815 +0700	commit: Add mesh workflow step
+09e7546b85a1c614e3430e6e07241c88612d5d7b e0906f119a826405309ff8ab1c6c46d983affced Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784801304 +0700	commit: Add mesh provider abstraction
+e0906f119a826405309ff8ab1c6c46d983affced d8a5992365b08d32ff680b6471c3cd7d91f58113 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784802693 +0700	commit: Add initial Gmsh provider implementation
+d8a5992365b08d32ff680b6471c3cd7d91f58113 8c86f9f39c5360b5ea816e6ac9b3a58dfd8310ca Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784802923 +0700	commit: Implement initial Gmsh box mesh generation
+8c86f9f39c5360b5ea816e6ac9b3a58dfd8310ca 366c30fe873e9cf0b07fc1c42dc5431c297d5255 Nguyen Tran Trong Nghia <trongnghia13092018@gmail.com> 1784887287 +0700	commit: refactor(application): remove duplicated workflow step registrations
+                                                                                              

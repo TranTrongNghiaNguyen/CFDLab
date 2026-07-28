@@ -1,0 +1,19 @@
+CFDLab is an open-source research framework for Aerospace Computational Fluid Dynamics.
+
+The objective is to unify geometry generation, mesh generation, CFD simulation, post-processing, optimization and reduced-order modeling into one coherent Python platform.
+
+CFDLab is solver-independent.
+
+The primary supported solvers are SU2 and Nektar++.
+
+The project emphasizes:
+
+- software engineering
+- scientific reproducibility
+- maintainability
+- extensibility
+- research quality
+
+instead of quick scripting.
+
+Every module should contribute toward building a long-term scientific computing ecosystem.

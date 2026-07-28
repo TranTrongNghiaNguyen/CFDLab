@@ -1,0 +1,4 @@
+jupyterlab
+ipykernel
+Sphinx
+myst-parser
