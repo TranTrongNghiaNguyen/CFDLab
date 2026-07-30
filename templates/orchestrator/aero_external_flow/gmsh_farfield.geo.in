@@ -1,0 +1,30 @@
+// Gmsh farfield meshing template for wing external aerodynamics.
+// Render this file to gmsh_farfield.geo before running gmsh.
+
+SetFactory("OpenCASCADE");
+Merge "{artifacts.cad}";
+
+// Parameters rendered by CFDLab
+mesh_size = {mesh.size};
+farfield = {mesh.farfield_radius};
+wall_size = {mesh.wall_size};
+
+// Create a simple box farfield. Production cases may use cylinder/sphere/O-grid.
+Box(1000) = {-farfield, -farfield, -farfield, 2*farfield, 2*farfield, 2*farfield};
+BooleanDifference{ Volume{1000}; Delete; }{ Volume{1}; }
+
+Field[1] = Distance;
+Field[1].FacesList = {1};
+Field[2] = Threshold;
+Field[2].InField = 1;
+Field[2].SizeMin = wall_size;
+Field[2].SizeMax = mesh_size;
+Field[2].DistMin = 0.02;
+Field[2].DistMax = 1.0;
+Background Field = 2;
+
+Mesh.Algorithm3D = 10;
+Mesh.Optimize = 1;
+Mesh.OptimizeNetgen = 1;
+Mesh 3;
+Save "{artifacts.mesh}";

@@ -1,0 +1,65 @@
+% SU2 configuration template for the NACA0012 external flow case.
+%
+% This is the solver's own input deck, not orchestrator code. CFDLab renders the
+% dotted placeholders below from [parameters] into case.cfg right before
+% launching SU2, which is how a live parameter reaches physics that lives inside
+% the deck rather than on the command line.
+
+SOLVER= EULER
+MATH_PROBLEM= DIRECT
+RESTART_SOL= NO
+
+% ---------------- Freestream ----------------
+MACH_NUMBER= {solve.mach}
+AOA= {solve.aoa}
+FREESTREAM_PRESSURE= {solve.pressure}
+FREESTREAM_TEMPERATURE= {solve.temperature}
+
+% ---------------- Reference values ----------------
+REF_ORIGIN_MOMENT_X= 0.25
+REF_ORIGIN_MOMENT_Y= 0.00
+REF_ORIGIN_MOMENT_Z= 0.00
+REF_LENGTH= 1.0
+REF_AREA= 1.0
+
+% ---------------- Boundary conditions ----------------
+% The tags must match the Physical Curve names written by Gmsh.
+MARKER_EULER= ( airfoil )
+MARKER_FAR= ( farfield )
+MARKER_PLOTTING= ( airfoil )
+MARKER_MONITORING= ( airfoil )
+
+% ---------------- Numerics ----------------
+NUM_METHOD_GRAD= WEIGHTED_LEAST_SQUARES
+CFL_NUMBER= {solve.cfl}
+CFL_ADAPT= NO
+ITER= {solve.iterations}
+
+LINEAR_SOLVER= FGMRES
+LINEAR_SOLVER_PREC= ILU
+LINEAR_SOLVER_ERROR= 1E-6
+LINEAR_SOLVER_ITER= 10
+
+% JST is a centered scheme, so MUSCL reconstruction must stay off; SU2 rejects
+% the combination outright.
+CONV_NUM_METHOD_FLOW= JST
+MUSCL_FLOW= NO
+JST_SENSOR_COEFF= ( 0.5, 0.02 )
+TIME_DISCRE_FLOW= EULER_IMPLICIT
+
+% ---------------- Convergence ----------------
+CONV_FIELD= RMS_DENSITY
+CONV_RESIDUAL_MINVAL= -8
+CONV_STARTITER= 10
+
+% ---------------- Input / Output ----------------
+MESH_FILENAME= mesh.su2
+MESH_FORMAT= SU2
+TABULAR_FORMAT= CSV
+CONV_FILENAME= history
+VOLUME_FILENAME= flow
+SURFACE_FILENAME= surface_flow
+OUTPUT_FILES= ( RESTART, PARAVIEW, SURFACE_CSV )
+SCREEN_OUTPUT= ( INNER_ITER, RMS_DENSITY, LIFT, DRAG )
+HISTORY_OUTPUT= ( ITER, RMS_RES, AERO_COEFF )
+OUTPUT_WRT_FREQ= 250

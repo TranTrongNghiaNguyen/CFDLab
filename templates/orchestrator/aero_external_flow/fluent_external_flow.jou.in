@@ -1,0 +1,15 @@
+; Fluent external aerodynamic flow journal template
+; Render to solve.jou and run: fluent 3ddp -g -t N -i solve.jou
+
+/file/read-case {artifacts.mesh}
+/define/models/solver/density-based-implicit yes
+/define/models/viscous/kw-sst yes
+/define/materials/change-create air air yes ideal-gas yes constant {physics.viscosity} yes constant {physics.temperature} no no no
+/define/boundary-conditions/velocity-inlet farfield yes no {physics.velocity} no 0 no {geometry.aoa} no 0 no {physics.temperature} no yes 5 10
+/solve/initialize/hyb-initialization
+/solve/set/courant-number {solve.cfl}
+/solve/iterate {solve.iterations}
+/report/forces/force-vector yes wing () 1 0 0
+/report/forces/force-vector yes wing () 0 1 0
+/file/write-case-data {artifacts.solution}
+/exit yes

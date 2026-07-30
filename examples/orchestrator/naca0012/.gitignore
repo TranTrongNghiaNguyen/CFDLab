@@ -1,0 +1,10 @@
+# Written by Gmsh and SU2, not by hand. The inputs kept in git are
+# naca0012.geo, case.cfg.in, and project.toml.
+case.cfg
+mesh.su2
+history.csv
+flow.vtu
+surface_flow.csv
+restart.dat
+polar.csv
+.cfdlab/

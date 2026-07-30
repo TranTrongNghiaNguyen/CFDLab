@@ -1,0 +1,118 @@
+# NACA0012 external flow, run entirely by external programs.
+#
+#   Gmsh 4.x  -> meshes the airfoil and farfield
+#   SU2 8.x   -> solves the flow
+#
+# CFDLab draws nothing, meshes nothing, and solves nothing. It renders the
+# solver's input deck from the parameters below, launches each program, and
+# re-runs only what a parameter edit actually invalidated.
+#
+# Run it:
+#   PYTHONPATH=src python3 -m cfdlab.orchestrator examples/orchestrator/naca0012/project.toml
+#   cfdlab> doctor
+#   cfdlab> run
+#   cfdlab> set solve.aoa 4.0        # only the solve re-runs, the mesh is kept
+#   cfdlab> set mesh.size 0.008      # mesh and solve both re-run
+
+[parameters.geometry]
+chord = 1.0
+thickness = 0.12
+points = 80
+
+[parameters.mesh]
+size = 0.01
+farfield_size = 2.0
+farfield_radius = 20.0
+
+# Angle of attack and Mach live inside the SU2 deck, not on its command line,
+# so they reach the solver through the rendered template.
+[parameters.solve]
+mach = 0.5
+aoa = 2.0
+pressure = 101325.0
+temperature = 288.15
+cfl = 5.0
+iterations = 250
+
+# Units are declared so a typing mistake is caught before Gmsh or SU2 is
+# launched: a wrong unit never makes either program fail, it only makes the
+# answer wrong. With this section, `set geometry.chord 250 mm` reaches the CAD
+# command as 0.25, and `set solve.aoa 45` is refused outright.
+[units]
+"geometry.chord" = { unit = "m", min = 0.0 }
+"geometry.thickness" = { unit = "-", min = 0.0, max = 1.0 }
+"mesh.size" = { unit = "m", min = 0.0 }
+"mesh.farfield_size" = { unit = "m", min = 0.0 }
+"mesh.farfield_radius" = { unit = "m", min = 0.0 }
+"solve.mach" = { unit = "-", min = 0.0, max = 5.0 }
+"solve.aoa" = { unit = "deg", min = -20.0, max = 20.0 }
+"solve.pressure" = { unit = "Pa", min = 0.0 }
+"solve.temperature" = { unit = "K", min = 0.0 }
+
+[backends.gmsh]
+command = [
+  "gmsh", "naca0012.geo", "-2",
+  "-setnumber", "chord", "{geometry.chord}",
+  "-setnumber", "thickness", "{geometry.thickness}",
+  "-setnumber", "points", "{geometry.points}",
+  "-setnumber", "size_airfoil", "{mesh.size}",
+  "-setnumber", "size_farfield", "{mesh.farfield_size}",
+  "-setnumber", "farfield_radius", "{mesh.farfield_radius}",
+  "-format", "su2", "-o", "mesh.su2",
+]
+timeout = 900.0
+
+[backends.su2]
+command = ["SU2_CFD", "case.cfg"]
+timeout = 7200.0
+templates = [{ template = "case.cfg.in", output = "case.cfg" }]
+
+[[nodes]]
+id = "mesh"
+stage = "mesh"
+backend = "gmsh"
+consumes = ["naca0012.geo"]
+produces = ["mesh.su2"]
+watches = ["geometry", "mesh"]
+description = "Gmsh meshes the airfoil and circular farfield."
+
+[[nodes]]
+id = "solve"
+stage = "solve"
+backend = "su2"
+depends_on = ["mesh"]
+consumes = ["mesh.su2"]
+produces = ["history.csv", "flow.vtu"]
+watches = ["solve"]
+description = "SU2 solves the flow on the generated mesh."
+
+# Metrics are scraped from the solver's own output so a sweep produces a table.
+[[metrics]]
+name = "CL"
+source = "history.csv"
+column = "CL"
+occurrence = "last"
+
+[[metrics]]
+name = "CD"
+source = "history.csv"
+column = "CD"
+occurrence = "last"
+
+# `sweep results.csv` runs this angle-of-attack polar.
+[study]
+design = "full_factorial"
+
+[[study.factor]]
+path = "solve.aoa"
+values = [0.0, 2.0, 4.0, 6.0]
+
+# `converge` re-meshes and re-solves on three grids with a constant refinement
+# ratio of 2, then reports the observed order of accuracy and the GCI for CL.
+# A coefficient from one mesh is not a result until this says the mesh is fine
+# enough.
+[refinement]
+path = "mesh.size"
+sizes = [0.04, 0.02, 0.01]
+metric = "CL"
+

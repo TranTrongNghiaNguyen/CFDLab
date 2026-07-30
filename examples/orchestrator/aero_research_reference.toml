@@ -1,0 +1,92 @@
+# Reference: aerospace research workflow with workspace-oriented paths.
+# This file is safe to run on any machine because the backends are Python dummy
+# commands. Replace each command with FreeCAD/gmsh/SU2/OpenFOAM/Fluent/NX/etc.
+
+[parameters.geometry]
+airfoil = "NACA0012"
+aoa = 2.0
+chord = 1.0
+span = 0.1
+
+[parameters.mesh]
+size = 0.01
+boundary_layer_first_cell = 1e-5
+
+[parameters.physics]
+reynolds = 1000000.0
+
+[parameters.solve]
+mach = 0.3
+iterations = 500
+
+[parameters.post]
+report = "polar.txt"
+
+[parameters.resources]
+ranks = 4
+
+[backends.cad_dummy]
+command = ["python", "-c", "from pathlib import Path; Path('model.step').write_text('airfoil={geometry.airfoil} aoa={geometry.aoa} chord={geometry.chord} span={geometry.span}\\n')"]
+
+[backends.mesh_dummy]
+command = ["python", "-c", "from pathlib import Path; Path('mesh.su2').write_text('mesh_size={mesh.size} y1={mesh.boundary_layer_first_cell}\\n'+Path('model.step').read_text())"]
+
+[backends.solver_dummy]
+command = ["python", "-c", "from pathlib import Path; aoa={geometry.aoa}; cd=0.02+abs(aoa)*0.002; cl=0.1*aoa; Path('solver.log').write_text(f'CL = {cl}\\nCD = {cd}\\nCM = {-0.02}\\nResidual = 1e-6\\n')"]
+
+[backends.post_dummy]
+command = ["python", "-c", "from pathlib import Path; Path('{post.report}').write_text(Path('solver.log').read_text())"]
+
+[[nodes]]
+id = "cad"
+stage = "cad"
+backend = "cad_dummy"
+produces = ["model.step"]
+watches = ["geometry"]
+
+[[nodes]]
+id = "mesh"
+stage = "mesh"
+backend = "mesh_dummy"
+depends_on = ["cad"]
+consumes = ["model.step"]
+produces = ["mesh.su2"]
+watches = ["mesh"]
+
+[[nodes]]
+id = "solve"
+stage = "solve"
+backend = "solver_dummy"
+depends_on = ["mesh"]
+consumes = ["mesh.su2"]
+produces = ["solver.log"]
+watches = ["solve", "physics", "geometry.aoa"]
+
+[[nodes]]
+id = "post"
+stage = "post"
+backend = "post_dummy"
+depends_on = ["solve"]
+consumes = ["solver.log"]
+produces = ["polar.txt"]
+watches = ["post"]
+
+[[metrics]]
+name = "CL"
+pattern = "CL\\s*=\\s*([-+]?\\d*\\.?\\d+(?:[eE][-+]?\\d+)?)"
+
+[[metrics]]
+name = "CD"
+pattern = "CD\\s*=\\s*([-+]?\\d*\\.?\\d+(?:[eE][-+]?\\d+)?)"
+
+[[metrics]]
+name = "CM"
+pattern = "CM\\s*=\\s*([-+]?\\d*\\.?\\d+(?:[eE][-+]?\\d+)?)"
+
+[[metrics]]
+name = "residual"
+pattern = "Residual\\s*=\\s*([-+]?\\d*\\.?\\d+(?:[eE][-+]?\\d+)?)"
+
+[[study.factor]]
+path = "geometry.aoa"
+values = [-4.0, -2.0, 0.0, 2.0, 4.0, 6.0]

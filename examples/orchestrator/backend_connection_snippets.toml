@@ -1,0 +1,41 @@
+# Copy/paste backend connection snippets.
+# Replace paths, scripts, journals and filenames for your installation.
+
+[parameters.resources]
+ranks = 8
+
+# ---------- Open-source CAD: FreeCAD ----------
+[backends.freecad_step]
+command = ["FreeCADCmd", "{case.inputs}/freecad_model.py", "--length", "{geometry.length}", "--out", "{artifacts.model}"]
+
+# ---------- Open-source mesh: Gmsh ----------
+[backends.gmsh_3d]
+command = ["gmsh", "{artifacts.model}", "-3", "-clmax", "{mesh.size}", "-format", "su2", "-o", "{artifacts.mesh}"]
+
+# ---------- Open-source solver: SU2 ----------
+[backends.su2_mpi]
+command = ["mpirun", "-np", "{resources.ranks}", "SU2_CFD", "{case.inputs}/case.cfg"]
+
+# ---------- Open-source solver: OpenFOAM ----------
+[backends.openfoam_simplefoam]
+cwd = "{case.root}"
+command = ["bash", "-lc", "blockMesh && decomposePar -force && mpirun -np {resources.ranks} simpleFoam -parallel && reconstructPar"]
+
+# ---------- Commercial CAD: Siemens NX batch journal ----------
+[backends.nx_journal]
+command = ["/usr/siemens/nx2306/NXBIN/run_journal", "{case.inputs}/nx_geometry.py"]
+environment = { CFD_LENGTH = "{geometry.length}", CFD_OUT = "{artifacts.model}" }
+
+# ---------- Commercial meshing: ANSYS ICEM CFD batch ----------
+[backends.icem_batch]
+command = ["/opt/ansys_inc/v242/icemcfd/linux64_amd/bin/icemcfd", "-batch", "-script", "{case.inputs}/mesh.rpl"]
+environment = { CFD_CAD = "{artifacts.model}", CFD_MESH_OUT = "{artifacts.mesh}" }
+
+# ---------- Commercial solver: ANSYS Fluent journal ----------
+[backends.fluent_batch]
+command = ["/opt/ansys_inc/v242/fluent/bin/fluent", "3ddp", "-g", "-t", "{resources.ranks}", "-i", "{case.inputs}/solve.jou"]
+
+# ---------- Commercial post: Tecplot macro ----------
+[backends.tecplot_macro]
+command = ["/usr/local/tecplot360/bin/tec360", "-b", "-p", "{case.inputs}/post.mcr"]
+environment = { CFD_RESULT = "{artifacts.solution}", CFD_IMG = "{results.dir}/contour.png" }

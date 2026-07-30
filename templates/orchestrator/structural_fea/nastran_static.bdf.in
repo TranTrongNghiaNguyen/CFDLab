@@ -1,0 +1,17 @@
+$ Nastran static structural template
+SOL 101
+CEND
+TITLE = CFDLab static structural case
+SUBCASE 1
+    SPC = 1
+    LOAD = 1
+    DISPLACEMENT(SORT1,REAL)=ALL
+    STRESS(SORT1,REAL,VONMISES)=ALL
+BEGIN BULK
+PARAM,POST,-1
+MAT1,1,{material.young_modulus},,{material.poisson},{material.density}
+$ TODO include generated GRID/CTETRA/CHEXA/CQUAD elements here
+$ INCLUDE '{artifacts.mesh}'
+SPC1,1,123456,FIXED_NODES
+FORCE,1,LOAD_NODE,0,{loads.force},0.,0.,1.
+ENDDATA

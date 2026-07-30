@@ -1,0 +1,47 @@
+# CFDLab CAE Orchestrator — plug-and-play project file.
+#
+# CFDLab owns no software. Each backend below is just an argument-vector
+# template. Replace the demo `echo` commands with the real programs you want
+# to connect (FreeCADCmd, gmsh, SU2_CFD, OpenFOAM applications, ...).
+# Placeholders like {geometry.length} are filled from [parameters] before the
+# command runs. Nothing is passed through a shell, so values are never
+# interpreted as shell code.
+
+[parameters.geometry]
+length = 1.0
+height = 0.2
+
+[parameters.mesh]
+size = 0.01
+
+[parameters.solve]
+mach = 0.3
+iterations = 500
+
+[parameters.post]
+format = "vtk"
+
+[workflow]
+cad = "cad_backend"
+mesh = "mesh_backend"
+solve = "solver_backend"
+post = "post_backend"
+
+
+[backends.cad_backend]
+# Plug in any CAD program that accepts parameters on the command line.
+# Example: ["FreeCADCmd", "model.py", "--length", "{geometry.length}"]
+command = ["echo", "CAD length={geometry.length} height={geometry.height}"]
+
+[backends.mesh_backend]
+# Plug in any mesher. Example: ["gmsh", "model.step", "-clmax", "{mesh.size}", "-3", "-o", "model.su2"]
+command = ["echo", "MESH size={mesh.size}"]
+
+[backends.solver_backend]
+# Plug in any solver. Example SU2: ["SU2_CFD", "case.cfg"]
+command = ["echo", "SOLVE mach={solve.mach} iterations={solve.iterations}"]
+
+[backends.post_backend]
+# Plug in any post-processor. Example ParaView: ["pvpython", "report.py", "--format", "{post.format}"]
+command = ["echo", "POST format={post.format}"]
+

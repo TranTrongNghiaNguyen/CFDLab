@@ -1,0 +1,69 @@
+# CFDLab CAE Orchestrator graph workflow example.
+#
+# This demonstrates the production orchestrator core: nodes, dependencies,
+# artifacts, backend selection, state caching, and hot reload. Replace the demo
+# Python commands with FreeCADCmd, gmsh, SU2_CFD, OpenFOAM, ParaView, etc.
+
+[parameters.geometry]
+length = 1.0
+height = 0.2
+
+[parameters.mesh]
+size = 0.01
+
+[parameters.solve]
+mach = 0.3
+iterations = 500
+
+[parameters.post]
+format = "vtk"
+
+[backends.cad_python]
+command = ["python", "-c", "from pathlib import Path; Path('model.step').write_text('length={geometry.length} height={geometry.height}\\n')"]
+
+[backends.gmsh_like]
+command = ["python", "-c", "from pathlib import Path; Path('mesh.su2').write_text('mesh size={mesh.size} from '+Path('model.step').read_text())"]
+
+[backends.su2_like]
+command = ["python", "-c", "from pathlib import Path; Path('solution.dat').write_text('mach={solve.mach} iterations={solve.iterations}\\n')"]
+
+[backends.post_python]
+command = ["python", "-c", "from pathlib import Path; Path('report.txt').write_text('format={post.format}\\n'+Path('solution.dat').read_text())"]
+
+[[nodes]]
+id = "cad"
+stage = "cad"
+backend = "cad_python"
+produces = ["model.step"]
+watches = ["geometry"]
+description = "Delegate CAD generation to the selected CAD backend."
+
+[[nodes]]
+id = "mesh"
+stage = "mesh"
+backend = "gmsh_like"
+depends_on = ["cad"]
+consumes = ["model.step"]
+produces = ["mesh.su2"]
+watches = ["mesh"]
+description = "Delegate meshing to the selected meshing backend."
+
+[[nodes]]
+id = "solve"
+stage = "solve"
+backend = "su2_like"
+depends_on = ["mesh"]
+consumes = ["mesh.su2"]
+produces = ["solution.dat"]
+watches = ["solve", "physics", "solver"]
+description = "Delegate solving to the selected solver backend."
+
+[[nodes]]
+id = "post"
+stage = "post"
+backend = "post_python"
+depends_on = ["solve"]
+consumes = ["solution.dat"]
+produces = ["report.txt"]
+watches = ["post"]
+description = "Delegate post-processing/reporting to the selected backend."

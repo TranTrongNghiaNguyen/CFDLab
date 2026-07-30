@@ -1,0 +1,88 @@
+# CFDLab Orchestrator project for external aerodynamic flow around a wing.
+# Copy this file into your case and adjust backend paths.
+
+[parameters.geometry]
+airfoil = "NACA0012"
+chord = 1.0
+span = 0.3
+sweep_deg = 15.0
+twist_deg = -2.0
+tip_scale = 0.55
+aoa = 2.0
+
+[parameters.mesh]
+farfield_radius = 20.0
+size = 0.02
+wall_size = 0.001
+boundary_layer_first_cell = 1e-5
+boundary_layer_layers = 20
+
+[parameters.physics]
+reynolds = 1000000.0
+velocity = 102.0
+temperature = 288.15
+viscosity = 1.7894e-5
+
+[parameters.solve]
+mach = 0.3
+iterations = 1000
+cfl = 5.0
+
+[parameters.resources]
+ranks = 8
+
+[artifacts]
+cad = "wing.step"
+mesh = "mesh.su2"
+solution = "solution.dat"
+flow = "flow.vtu"
+image = "contour.png"
+
+[backends.build123d_cad]
+command = ["python3", "build123d_wing.py", "--chord", "{geometry.chord}", "--span", "{geometry.span}", "--sweep-deg", "{geometry.sweep_deg}", "--twist-deg", "{geometry.twist_deg}", "--tip-scale", "{geometry.tip_scale}", "--out", "{artifacts.cad}"]
+
+[backends.gmsh_mesh]
+command = ["gmsh", "gmsh_farfield.geo", "-3", "-format", "su2", "-o", "{artifacts.mesh}"]
+
+[backends.su2_solve]
+command = ["mpirun", "-np", "{resources.ranks}", "SU2_CFD", "su2_external_flow.cfg"]
+
+[backends.fluent_solve]
+command = ["/opt/ansys_inc/v242/fluent/bin/fluent", "3ddp", "-g", "-t", "{resources.ranks}", "-i", "fluent_external_flow.jou"]
+
+[backends.paraview_post]
+command = ["pvpython", "paraview_contour.py", "--input", "{artifacts.flow}", "--output", "{artifacts.image}", "--field", "Mach"]
+
+[[nodes]]
+id = "cad"
+stage = "cad"
+backend = "build123d_cad"
+produces = ["wing.step"]
+watches = ["geometry"]
+
+[[nodes]]
+id = "mesh"
+stage = "mesh"
+backend = "gmsh_mesh"
+depends_on = ["cad"]
+consumes = ["wing.step", "gmsh_farfield.geo"]
+produces = ["mesh.su2"]
+watches = ["mesh", "geometry"]
+
+[[nodes]]
+id = "solve"
+stage = "solve"
+backend = "su2_solve"
+depends_on = ["mesh"]
+consumes = ["mesh.su2", "su2_external_flow.cfg"]
+produces = ["solution.dat", "history.csv"]
+watches = ["solve", "physics", "geometry.aoa"]
+
+[[nodes]]
+id = "post"
+stage = "post"
+backend = "paraview_post"
+depends_on = ["solve"]
+consumes = ["flow.vtu"]
+produces = ["contour.png"]
+watches = ["post"]

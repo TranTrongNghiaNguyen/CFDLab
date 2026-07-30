@@ -1,0 +1,12 @@
+; Fluent internal flow journal template
+/file/read-case {artifacts.mesh}
+/define/models/solver/pressure-based yes
+/define/models/viscous/kw-sst yes
+/define/boundary-conditions/velocity-inlet inlet yes no {physics.velocity} no 0 no 0 no {physics.temperature} no yes 5 10
+/define/boundary-conditions/pressure-outlet outlet yes no {physics.outlet_pressure} no {physics.temperature} no yes 5 10
+/solve/initialize/hyb-initialization
+/solve/iterate {solve.iterations}
+/report/surface-integrals/mass-flow-rate inlet outlet () yes mass_flow.txt
+/report/surface-integrals/area-weighted-average outlet () pressure yes outlet_pressure.txt
+/file/write-case-data {artifacts.solution}
+/exit yes

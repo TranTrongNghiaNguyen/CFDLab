@@ -1,0 +1,31 @@
+# ICEM CFD replay template for external wing flow.
+# Usually render variables or read them from environment in Tcl.
+
+set cad $env(CFD_CAD)
+set mesh_out $env(CFD_MESH_OUT)
+set global_size $env(CFD_MESH_SIZE)
+set first_cell $env(CFD_FIRST_CELL)
+set layers $env(CFD_LAYERS)
+
+# Load geometry
+ic_load_tetin $cad
+
+# Global mesh controls
+ic_set_global_mesh_size $global_size
+
+# TODO production implementation:
+# - Define parts: wing, farfield, symmetry/inlet/outlet if needed
+# - Create prism boundary layer on wing using $first_cell and $layers
+# - Generate tetra/poly mesh
+# - Smooth and check quality
+# - Export Fluent .msh or CGNS/SU2 depending on solver
+
+# Example placeholders; replace with exact ICEM commands from recorded replay.
+# ic_geo_set_part ...
+# ic_boco_solver Fluent_V6
+# ic_prism_set_params height $first_cell nlayer $layers ratio 1.2
+# ic_mesh_compute tetra
+# ic_mesh_smooth
+
+ic_save_unstruct $mesh_out
+exit

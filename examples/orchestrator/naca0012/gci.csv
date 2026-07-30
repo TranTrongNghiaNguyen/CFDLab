@@ -1,0 +1,4 @@
+case,succeeded,geometry.chord,geometry.thickness,geometry.points,mesh.size,mesh.farfield_size,mesh.farfield_radius,solve.mach,solve.aoa,solve.pressure,solve.temperature,solve.cfl,solve.iterations,CL,CD
+case_0000_mesh_size=0.04,True,1.0,0.12,80,0.04,2.0,20.0,0.5,2.0,101325.0,288.15,5.0,250,0.2166899102,-0.01471865468
+case_0001_mesh_size=0.02,True,1.0,0.12,80,0.02,2.0,20.0,0.5,2.0,101325.0,288.15,5.0,250,0.2077410459,-0.006427950525
+case_0002_mesh_size=0.01,True,1.0,0.12,80,0.01,2.0,20.0,0.5,2.0,101325.0,288.15,5.0,250,0.2416131628,-0.004771069504

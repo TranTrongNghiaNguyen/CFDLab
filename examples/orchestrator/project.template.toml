@@ -1,0 +1,173 @@
+# =============================================================================
+# CFDLab CAE Orchestrator — TEMPLATE VẬN HÀNH CHI TIẾT / OPERATION TEMPLATE
+# =============================================================================
+#
+# File này là MẪU (template) để bạn tạo một dự án CAE mới.
+# This file is a TEMPLATE for creating a new CAE project.
+#
+# CÁCH DÙNG / HOW TO USE
+#   1. Copy file này thành project.toml trong thư mục case của bạn.
+#      Copy this file to project.toml in your case folder.
+#   2. Sửa 3 phần: [parameters], [workflow], [backends].
+#      Edit the three sections: [parameters], [workflow], [backends].
+#   3. Kiểm tra phần mềm:  python3 -m cfdlab.orchestrator project.toml --doctor
+#      Check software:     python3 -m cfdlab.orchestrator project.toml --doctor
+#   4. Chạy:               python3 -m cfdlab.orchestrator project.toml
+#      Run:                python3 -m cfdlab.orchestrator project.toml
+#
+# NGUYÊN LÝ / PRINCIPLE
+#   - CFDLab KHÔNG vẽ CAD, KHÔNG chia lưới, KHÔNG giải. Nó chỉ GỌI LỆNH terminal
+#     của phần mềm bên ngoài và truyền tham số vào lệnh đó.
+#   - CFDLab does NOT draw CAD, mesh, or solve. It only RUNS the terminal command
+#     of external software and injects your parameters into that command.
+#
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# PHẦN 1 — THAM SỐ / PARAMETERS
+# -----------------------------------------------------------------------------
+# Đây là các giá trị bạn nhập. Mỗi nhóm ([parameters.geometry], [parameters.mesh],
+# ...) tương ứng một giai đoạn. Bạn tham chiếu chúng trong [backends] bằng cú pháp
+# {nhóm.tên}, ví dụ {mesh.size}.
+#
+# These are the values you enter. Each group maps to a stage. You reference them
+# inside [backends] using {group.name}, e.g. {mesh.size}.
+
+[parameters.geometry]
+# Tham số hình học cho CAD. Ví dụ:
+# Geometry parameters for CAD. For example:
+length = 1.0
+height = 0.2
+output = "model.step"        # file CAD sẽ được CAD tool xuất ra / CAD output file
+
+[parameters.mesh]
+# Tham số chia lưới. / Meshing parameters.
+input = "model.step"         # file CAD đầu vào cho mesher / CAD input for the mesher
+size = 0.01                  # kích thước phần tử lớn nhất / max element size
+output = "mesh.su2"          # file lưới xuất ra / mesh output file
+
+[parameters.solve]
+# Tham số giải. / Solver parameters.
+config = "case.cfg"          # file cấu hình solver / solver config file
+ranks = 4                    # số tiến trình MPI (nếu chạy song song) / MPI ranks
+mach = 0.3
+iterations = 500
+
+[parameters.post]
+# Tham số hậu xử lý. / Post-processing parameters.
+format = "vtk"               # định dạng kết quả xuất / output format
+
+
+# -----------------------------------------------------------------------------
+# PHẦN 2 — QUY TRÌNH / WORKFLOW
+# -----------------------------------------------------------------------------
+# Gán mỗi giai đoạn cho MỘT backend. Tên bên phải phải trùng tên trong [backends].
+# Bạn KHÔNG bắt buộc khai báo cả 4 — chỉ khai báo giai đoạn bạn dùng.
+#
+# Assign each stage to ONE backend. The name on the right must match a name under
+# [backends]. You do NOT have to declare all four — only the stages you use.
+#
+# Thứ tự phụ thuộc / Dependency order:  cad -> mesh -> solve -> post
+#   Sửa geometry  => chạy lại cad, mesh, solve, post
+#   Sửa mesh      => chạy lại mesh, solve, post
+#   Sửa solve     => chạy lại solve, post
+#   Sửa post      => chạy lại post
+
+[workflow]
+cad = "freecad"
+mesh = "gmsh"
+solve = "su2"
+post = "paraview"
+
+
+# -----------------------------------------------------------------------------
+# PHẦN 3 — BACKEND / BACKENDS
+# -----------------------------------------------------------------------------
+# Mỗi backend = dòng lệnh terminal của một phần mềm, viết dưới dạng MẢNG chuỗi.
+# Mỗi "từ" trên dòng lệnh là một phần tử riêng của mảng.
+#
+# Each backend = one program's terminal command, written as an ARRAY of strings.
+# Each "word" of the command line is a separate array element.
+#
+# QUY TẮC / RULES
+#   - Phần tử đầu tiên là TÊN CHƯƠNG TRÌNH (executable). Nếu nó nằm trong PATH,
+#     chỉ cần ghi tên; nếu không, ghi đường dẫn tuyệt đối.
+#     The first element is the EXECUTABLE. If it is on PATH, use the bare name;
+#     otherwise use an absolute path.
+#   - Dùng {nhóm.tên} để chèn tham số. / Use {group.name} to inject parameters.
+#   - Lệnh KHÔNG chạy qua shell (an toàn). / Commands do NOT run via a shell (safe).
+#
+# TÙY CHỌN THÊM (không bắt buộc) / OPTIONAL KEYS
+#   cwd = "thư_mục"                        # thư mục làm việc / working directory
+#   environment = { KEY = "value" }        # biến môi trường thêm / extra env vars
+
+# --- CAD: ví dụ FreeCAD chạy script make_geometry.py ---
+# --- CAD: example FreeCAD running a make_geometry.py script ---
+[backends.freecad]
+command = [
+  "FreeCADCmd",
+  "make_geometry.py",
+  "--length", "{geometry.length}",
+  "--height", "{geometry.height}",
+  "--output", "{geometry.output}",
+]
+
+# --- MESH: ví dụ Gmsh chia lưới 3D từ file STEP ---
+# --- MESH: example Gmsh 3D meshing from a STEP file ---
+[backends.gmsh]
+command = [
+  "gmsh",
+  "{mesh.input}",
+  "-clmax", "{mesh.size}",
+  "-3",
+  "-o", "{mesh.output}",
+]
+
+# --- SOLVE: ví dụ SU2 chạy song song bằng MPI ---
+# --- SOLVE: example SU2 running in parallel via MPI ---
+# Nếu chạy tuần tự (serial), dùng: command = ["SU2_CFD", "{solve.config}"]
+# For serial runs use: command = ["SU2_CFD", "{solve.config}"]
+[backends.su2]
+command = ["mpirun", "-np", "{solve.ranks}", "SU2_CFD", "{solve.config}"]
+
+# --- POST: ví dụ ParaView chạy script postprocess.py ---
+# --- POST: example ParaView running a postprocess.py script ---
+[backends.paraview]
+command = [
+  "pvpython",
+  "postprocess.py",
+  "--format", "{post.format}",
+]
+
+
+# =============================================================================
+# GHI CHÚ VẬN HÀNH NHANH / QUICK OPERATION NOTES
+# =============================================================================
+#
+# CHẠY MỘT LẦN RỒI THOÁT / RUN ONCE THEN EXIT
+#   python3 -m cfdlab.orchestrator project.toml --run
+#
+# KIỂM TRA PHẦN MỀM / CHECK SOFTWARE
+#   python3 -m cfdlab.orchestrator project.toml --doctor
+#
+# CHẾ ĐỘ TƯƠNG TÁC / INTERACTIVE MODE
+#   python3 -m cfdlab.orchestrator project.toml
+#   Trong dấu nhắc cfdlab> / At the cfdlab> prompt:
+#     run                     -> chạy các giai đoạn "dirty" / run dirty stages
+#     run mesh solve          -> ép chạy các giai đoạn cụ thể / force named stages
+#     set mesh.size 0.005     -> đổi tham số, tự chạy lại phụ thuộc / set + re-run
+#     show                    -> in toàn bộ tham số / print all parameters
+#     show mesh.size          -> in một giá trị / print one value
+#     status                  -> giai đoạn nào cần chạy lại / which stages are dirty
+#     backends                -> giai đoạn nào dùng backend nào / stage-to-backend
+#     doctor                  -> kiểm tra phần mềm / check programs
+#     save                    -> lưu tham số về file / save parameters to file
+#     watch                   -> hot-reload theo file, Ctrl+C để thoát / file watch
+#     help                    -> danh sách lệnh / list commands
+#     exit | quit             -> thoát / leave
+#
+# ĐỔI PHẦN MỀM MÀ KHÔNG SỬA CODE / SWAP SOFTWARE WITHOUT CODE CHANGES
+#   Chỉ cần đổi tên trong [workflow] và viết một [backends.<tên>] mới.
+#   Just change the name in [workflow] and add a new [backends.<name>].
+# =============================================================================

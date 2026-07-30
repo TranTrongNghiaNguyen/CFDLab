@@ -1,0 +1,52 @@
+# Connect SU2 (and any CAD + mesher) through the generic plug-and-play port.
+#
+# CFDLab does not bundle or wrap SU2. This file simply tells CFDLab which
+# programs to launch and which parameters to inject. Copy it into your case
+# folder, adjust the paths, and change any command to swap a program in or out.
+#
+# Available placeholders are the dotted keys under [parameters], e.g.
+# {geometry.length}, {mesh.size}, {solve.ranks}. Format specs work too:
+# {mesh.size:.4f}. Commands run without a shell (argv only).
+
+[parameters.geometry]
+length = 1.0
+height = 0.2
+
+[parameters.mesh]
+size = 0.01
+dimension = 3
+
+[parameters.solve]
+ranks = 4
+
+[parameters.post]
+format = "vtk"
+
+[workflow]
+cad = "cad"
+mesh = "mesh"
+solve = "su2"
+post = "post"
+
+
+# --- CAD ------------------------------------------------------------------
+# Any headless CAD that reads parameters and writes a STEP file. FreeCAD shown.
+[backends.cad]
+command = ["FreeCADCmd", "build_model.py", "--length", "{geometry.length}", "--height", "{geometry.height}", "--out", "model.step"]
+
+# --- Mesh -----------------------------------------------------------------
+# Gmsh reads the STEP file and writes an SU2 mesh. Element size is live.
+[backends.mesh]
+command = ["gmsh", "model.step", "-{mesh.dimension}", "-clmax", "{mesh.size}", "-format", "su2", "-o", "mesh.su2"]
+
+# --- Solve ----------------------------------------------------------------
+# SU2 in parallel through the user's MPI launcher. For serial runs, use:
+#   command = ["SU2_CFD", "case.cfg"]
+[backends.su2]
+command = ["mpirun", "-np", "{solve.ranks}", "SU2_CFD", "case.cfg"]
+
+# --- Post -----------------------------------------------------------------
+# Any post-processor that reads the solver output. ParaView's pvpython shown.
+[backends.post]
+command = ["pvpython", "report.py", "--input", "flow.vtu", "--format", "{post.format}"]
+
