@@ -14,5 +14,8 @@ class GeometryBackend(ABC):
         self,
         geometry,
     ):
-        """Translate a domain geometry into a backend model."""
+        """
+        Translate a CFDLab geometry object into the
+        backend-specific representation.
+        """
         raise NotImplementedError

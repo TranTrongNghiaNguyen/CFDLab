@@ -38,6 +38,7 @@ class SU2Backend(Backend):
         # Providers
         #
         self._geometry_provider = SU2GeometryProvider()
+
         self._config_provider = SU2ConfigProvider()
 
         self._solver_provider = SU2SolverProvider(
@@ -46,13 +47,6 @@ class SU2Backend(Backend):
         )
 
         self._results_provider = SU2ResultsProvider()
-
-        #
-        # Temporary aliases for backward compatibility.
-        # Can be removed once no callers access backend.solver/results.
-        #
-        self.solver = self._solver_provider
-        self.results = self._results_provider
 
         self._descriptor = BackendDescriptor(
             name=self.name,
@@ -86,7 +80,7 @@ class SU2Backend(Backend):
         case: Any,
     ) -> None:
         """
-        Execute an SU2 simulation.
+        Execute the SU2 solver.
         """
 
         self._solver_provider.solve(case)

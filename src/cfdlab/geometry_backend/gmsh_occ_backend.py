@@ -8,9 +8,9 @@ import numpy as np
 from cfdlab.geometry.airfoil import Airfoil
 from cfdlab.geometry.primitives import (
     Box,
+    Cone,
     Cylinder,
     Sphere,
-    Cone,
 )
 
 from .backend import GeometryBackend
@@ -21,31 +21,24 @@ class GmshOCCBackend(GeometryBackend):
     Translate CFDLab geometry objects into Gmsh OCC geometry.
     """
 
-    def translate(self, geometry) -> None:
+    _TRANSLATORS = {
+        Airfoil: "_translate_airfoil",
+        Box: "_translate_box",
+        Cylinder: "_translate_cylinder",
+        Sphere: "_translate_sphere",
+        Cone: "_translate_cone",
+    }
 
-        if isinstance(geometry, Airfoil):
-            self._translate_airfoil(geometry)
-            return
+    def translate(self, geometry):
 
-        if isinstance(geometry, Box):
-            self._translate_box(geometry)
-            return
+        method_name = self._TRANSLATORS.get(type(geometry))
 
-        if isinstance(geometry, Cylinder):
-            self._translate_cylinder(geometry)
-            return
+        if method_name is None:
+            raise TypeError(
+                f"Unsupported geometry type: {type(geometry).__name__}"
+            )
 
-        if isinstance(geometry, Sphere):
-            self._translate_sphere(geometry)
-            return
-
-        if isinstance(geometry, Cone):
-            self._translate_cone(geometry)
-            return
-
-        raise TypeError(
-            f"Unsupported geometry type: {type(geometry).__name__}"
-        )
+        getattr(self, method_name)(geometry)
 
     def _translate_airfoil(
         self,
@@ -66,7 +59,6 @@ class GmshOCCBackend(GeometryBackend):
             )
         )
 
-        # tạo đường bao kín
         coords = np.vstack(
             (
                 upper,
@@ -74,21 +66,19 @@ class GmshOCCBackend(GeometryBackend):
             )
         )
 
-        # loại bỏ điểm trùng liên tiếp
         cleaned = [coords[0]]
 
-        for p in coords[1:]:
+        for point in coords[1:]:
 
             if not np.allclose(
-                p,
+                point,
                 cleaned[-1],
                 atol=1e-12,
             ):
-                cleaned.append(p)
+                cleaned.append(point)
 
         coords = np.asarray(cleaned)
 
-        # nếu điểm đầu và cuối trùng thì bỏ điểm cuối
         if np.allclose(
             coords[0],
             coords[-1],
@@ -108,7 +98,6 @@ class GmshOCCBackend(GeometryBackend):
 
             point_tags.append(tag)
 
-        # dùng spline thay vì addLine
         spline = gmsh.model.occ.addSpline(
             point_tags + [point_tags[0]]
         )
@@ -123,8 +112,10 @@ class GmshOCCBackend(GeometryBackend):
 
         gmsh.model.occ.synchronize()
 
-
-    def _translate_box(self, box: Box) -> None:
+    def _translate_box(
+        self,
+        box: Box,
+    ) -> None:
 
         x, y, z = box.origin
 
@@ -197,3 +188,24 @@ class GmshOCCBackend(GeometryBackend):
         )
 
         gmsh.model.occ.synchronize()
+
+    def __init__(self):
+
+        self._translators = {
+            Airfoil: self._translate_airfoil,
+            Box: self._translate_box,
+            Cylinder: self._translate_cylinder,
+            Sphere: self._translate_sphere,
+            Cone: self._translate_cone,
+        }
+
+    def translate(self, geometry):
+
+        translator = self._translators.get(type(geometry))
+
+        if translator is None:
+            raise TypeError(
+                f"Unsupported geometry type: {type(geometry).__name__}"
+            )
+
+        translator(geometry)
