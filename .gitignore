@@ -39,9 +39,13 @@ htmlcov/
 .cfdlab/
 runs/
 
-# Output
-output/
-results/
+# Output. Anchored with a leading slash: an unanchored `results/` matches at
+# every depth, which silently swallowed `src/cfdlab/results/` — real source that
+# therefore never got committed, so the test suite could not even be collected
+# on a fresh clone. Solver output lands in the case directory or under `runs/`,
+# both of which are still covered.
+/output/
+/results/
 
 # Mesh
 *.vtu

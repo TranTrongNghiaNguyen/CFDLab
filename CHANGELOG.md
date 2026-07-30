@@ -117,6 +117,17 @@ equation is solved. Every program is plugged in declaratively through
 - The test job now installs the system libraries the `gmsh` wheel links against
   (`libGLU` and the X11 libraries). They are absent from the runner image, and
   without them `import gmsh` fails and every meshing test errors at collection.
+- `.gitignore` listed `results/` unanchored, so the pattern matched at every
+  depth and silently excluded `src/cfdlab/results/` — six modules of real source
+  that had therefore never been committed. The package worked on a machine where
+  the files happened to exist locally and failed everywhere else with
+  `ModuleNotFoundError: No module named 'cfdlab.results'`. The output patterns
+  are now anchored to the repository root and the missing modules are tracked.
+- The hot-reload test wrote the project file with `write_text`, which truncates
+  before writing, letting the poller observe a file whose `[workflow]` section
+  had momentarily vanished and report a spurious configuration error. It now
+  saves the way an editor does, writing a temporary file and renaming it over the
+  target, so the read is never torn.
 
 ## Airfoil Library
 
