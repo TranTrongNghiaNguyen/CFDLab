@@ -105,6 +105,18 @@ equation is solved. Every program is plugged in declaratively through
 - `tests/test_provider_manager.py` referenced `GeometryProvider` and
   `SolverProvider` that were never defined, so those tests would have raised
   `NameError` had they ever been collected. Both helper classes are now present.
+- `test_executable.py` asserted that the running interpreter's own name resolves
+  on `PATH`. That is a claim about the machine, not about `Executable`: a
+  virtualenv exposes `python` only inside its own `bin`, so the test failed on
+  any runner where the environment is not activated. It now publishes a
+  directory it created itself and probes that.
+- The lint job installed `ruff` unpinned, so the gate enforced whatever the
+  newest release enforced. Ruff 0.16 widened its default rule set and the job
+  went red without a line of code changing. The linters are now pinned and the
+  rule set is declared explicitly in `[tool.ruff.lint]`.
+- The test job now installs the system libraries the `gmsh` wheel links against
+  (`libGLU` and the X11 libraries). They are absent from the runner image, and
+  without them `import gmsh` fails and every meshing test errors at collection.
 
 ## Airfoil Library
 
