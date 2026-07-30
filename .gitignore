@@ -25,6 +25,19 @@ dist/
 
 # Logs
 *.log
+logs/
+
+# Test / coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Orchestrator run state and case directories
+.cfdlab/
+runs/
 
 # Output
 output/
@@ -44,3 +57,9 @@ flow.vtu
 # Nektar++
 *.fld
 *.chk
+
+# Solver / mesher scratch output
+*.pos
+*.su2
+*.msh
+

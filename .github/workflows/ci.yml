@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      # The orchestrator is stdlib-only, but the analysis subpackages under test
+      # need the scientific stack, so the test job installs the extras.
+      - name: Install package with test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[numerical,geometry,visualization,dev]"
+
+      - name: Run test suite
+        run: python -m pytest tests/ -q
+
+  orchestrator-only:
+    # Guards the claim that `pip install cfdlab` needs no compiled wheel. If an
+    # import of a third-party package ever leaks into the orchestrator, this job
+    # fails while the job above would still pass.
+    name: Orchestrator without any extras
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the base package only
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+
+      - name: Import and run with a bare install
+        run: |
+          cd "$(mktemp -d)"
+          python -c "import cfdlab.orchestrator as o; print('exports:', len(o.__all__))"
+          python -c "import numpy" && exit 1 || echo "numpy correctly absent"
+
+      - name: Drive the sample project through the console script
+        run: |
+          cfdlab-orchestrator examples/orchestrator/project.toml --doctor
+          cfdlab-orchestrator examples/orchestrator/project.toml --run
+
+  lint:
+    name: Lint and type check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ruff mypy
+
+      # Gating on the orchestrator only, because it is the packaged and
+      # documented part of the tree. The older research subpackages and their
+      # tests carry pre-existing lint debt; gating on them now would make this
+      # job red on every unrelated pull request, which trains people to ignore
+      # it. Widen the path as each subpackage is cleaned.
+      - name: Ruff
+        run: ruff check src/cfdlab/orchestrator
+
+      - name: Mypy on the orchestrator
+        run: mypy src/cfdlab/orchestrator --ignore-missing-imports
+        continue-on-error: true
+
+  build:
+    name: Build distribution
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build wheel and sdist
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+
+      - name: Check metadata renders on PyPI
+        run: python -m twine check dist/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distribution
+          path: dist/

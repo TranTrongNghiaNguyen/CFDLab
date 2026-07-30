@@ -36,25 +36,93 @@ Geometry Kernel is now considered stable and frozen.
 
 ---
 
-# Next Release
+# v1.2.0 (In Development)
 
-## v1.2.0
+The version here is the single source of truth together with `pyproject.toml`;
+the two must always agree.
 
-v1.2.0 (In Development)
-- Airfoil Library
-Completed
------------
-✓ AirfoilRecord
-✓ AirfoilDatabase
-✓ AirfoilRepository
-✓ AirfoilDataset
-✓ Search Engine
-✓ Repository File Loading
+## CAE Orchestrator
 
-In Progress
------------
-→ Dataset Providers
-Planned
+A terminal-first orchestrator that drives **external** CAD, meshing, solver, and
+post-processing programs from one parametric project file. It performs no
+engineering computation itself: no CAD is drawn, no mesh is generated, no
+equation is solved. Every program is plugged in declaratively through
+`.toml`, so adding a tool means writing its command line, not changing code.
+
+### Added
+
+- **Parametric project file** — `[parameters]`, `[backends]`, `[[nodes]]`;
+  values reach each program through `{group.name}` placeholders. Commands never
+  pass through a shell, so a parameter value cannot be read as shell code.
+- **Dependency graph** — `[[nodes]]` with `depends_on`, `consumes`, `produces`.
+  A parameter change re-runs only the affected nodes and everything downstream.
+- **Hot-reload** — saving the project file re-runs the affected stages on a
+  background thread; `set` at the prompt does the same. A syntactically broken
+  save is reported and the session survives.
+- **Artifact contracts** — a node that exits 0 without writing its promised file
+  is recorded as failed, so a silent license failure cannot poison downstream work.
+- **`resume`** — continue an interrupted run from the recorded state instead of
+  re-meshing work that already finished. Staleness is judged from signatures and
+  output digests, so it works in a fresh process after a crash.
+- **`[[loops]]`** — iterate a group of nodes for two-way FSI/CHT coupling, or
+  march a fixed number of transient steps. The stop condition is read from the
+  file the coupling tool wrote; CFDLab computes no interface residual.
+- **Units** — `[units]` declares a unit and range per parameter, so `250 mm`
+  reaches a metre-based model as `0.25` and a wrong dimension is refused before
+  any program starts.
+- **Research runs** — `sweep` (DOE), `converge` (Roache GCI grid convergence),
+  and `optimize` (closed-loop design search), each case in its own directory.
+- **Streaming logs** — every stage writes stdout/stderr to `logs/` as produced,
+  so a long solve can be followed with `tail -f`.
+- **Parallel execution** — independent nodes of the same graph wave run
+  concurrently via `run -j N`.
+- **`doctor`** — pre-flight check that every declared program is found and every
+  declared parameter is in range.
+- **Backend presets** — ready command templates for FreeCAD, Gmsh, SU2,
+  OpenFOAM, and ParaView.
+
+### Packaging
+
+- Console script `cfdlab-orchestrator`, matching the documented
+  `python -m cfdlab.orchestrator` entry point.
+- The orchestrator is **stdlib-only**. The scientific stack moved to extras
+  (`numerical`, `geometry`, `visualization`, `all`), so `pip install cfdlab`
+  installs the orchestrator without pulling compiled wheels.
+- `py.typed` added; the package ships its type information.
+
+### Testing
+
+- Bilingual user guide (Vietnamese + English) in `docs/orchestrator_guide.md`.
+- Full suite green at 2006 tests.
+
+### Fixed
+
+- 22 test functions were indented inside helper classes (`DummyProvider`,
+  `DummySolverProvider`, `DummyCase`) in five files, so pytest never collected
+  them and they had never run. Moving them to module level revealed that
+  `test_write_case` wrote an SU2 deck without `SOLVER` or `MATH_PROBLEM`, which
+  `SU2Config.validate()` requires; the test now writes a runnable deck.
+- `tests/test_provider_manager.py` referenced `GeometryProvider` and
+  `SolverProvider` that were never defined, so those tests would have raised
+  `NameError` had they ever been collected. Both helper classes are now present.
+
+## Airfoil Library
+
+### Completed
+
+- AirfoilRecord
+- AirfoilDatabase
+- AirfoilRepository
+- AirfoilDataset
+- Search Engine
+- Repository File Loading
+
+### In Progress
+
+- Dataset Providers
+
+### Planned
+
 - UIUC Database
 - NASA Database
 - Search API
