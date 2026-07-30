@@ -104,7 +104,7 @@ the part that is packaged and documented for use.
 
 ## Project status
 
-v1.2.0, in development. 2006 automated tests. Python 3.12+. Linux.
+v1.2.0, in development. 2007 automated tests. Python 3.12+. Linux.
 
 ## License
 

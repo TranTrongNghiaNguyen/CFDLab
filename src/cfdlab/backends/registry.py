@@ -19,17 +19,24 @@ class BackendRegistry:
         self._register_defaults()
 
     def _register_defaults(self):
+        """
+        Register the backends that ship with CFDLab.
+
+        Only an import failure is tolerated, and only because an optional
+        backend may legitimately be absent from the installation. Anything the
+        constructor itself raises is a defect and propagates: the bare
+        ``except Exception: pass`` this replaces turned a broken backend into an
+        empty registry with no message, so the first symptom was an unrelated
+        ``KeyError`` from ``get()`` far away from the cause.
+        """
 
         try:
             from cfdlab.su2 import SU2Backend
 
-            self.register(SU2Backend())
+        except ImportError:
+            return
 
-        except Exception:
-            #
-            # Backend unavailable.
-            #
-            pass
+        self.register(SU2Backend())
 
     def register(
         self,

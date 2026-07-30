@@ -93,7 +93,7 @@ equation is solved. Every program is plugged in declaratively through
 ### Testing
 
 - Bilingual user guide (Vietnamese + English) in `docs/orchestrator_guide.md`.
-- Full suite green at 2006 tests.
+- Full suite green at 2007 tests.
 
 ### Fixed
 
@@ -128,6 +128,16 @@ equation is solved. Every program is plugged in declaratively through
   had momentarily vanished and report a spurious configuration error. It now
   saves the way an editor does, writing a temporary file and renaming it over the
   target, so the read is never torn.
+- `SU2Solver.__init__` resolved the `SU2_CFD` path eagerly and raised
+  `FileNotFoundError` when the binary was absent, so `SU2Backend()` could not be
+  constructed on a machine without SU2 installed. `BackendRegistry` wrapped that
+  construction in `except Exception: pass`, so the failure was silent and the
+  registry simply came up empty — the first symptom was an unrelated `KeyError`
+  from `get("su2")`. The path is now resolved on first use, so constructing the
+  backend states an intent to drive SU2 rather than a claim that SU2 is present,
+  and the same error still surfaces at the point the executable is needed.
+  `_register_defaults` now tolerates only `ImportError`, so a genuinely broken
+  backend reports itself instead of disappearing.
 
 ## Airfoil Library
 

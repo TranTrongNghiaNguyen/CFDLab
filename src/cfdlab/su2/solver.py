@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 from cfdlab.system.subprocess_executor import SubprocessExecutor
 from pathlib import Path
 
@@ -23,14 +24,37 @@ class SU2Solver:
         ----------
         executable : str | None
             Path to SU2_CFD executable.
-            If None, CFDLab searches automatically.
+            If None, CFDLab searches for it the first time the solver is used.
         """
 
         self.logger = get_logger(self.__class__.__name__)
 
-        self.executable = executable or self._find_executable()
+        self._executable = executable
 
         self._process = SubprocessExecutor()
+
+    @property
+    def executable(self) -> str:
+        """
+        Path to SU2_CFD, located on first use.
+
+        Deliberately not resolved in ``__init__``. Constructing this class
+        describes an intent to drive SU2; it does not claim SU2 is installed.
+        Searching eagerly made the object impossible to create on a machine
+        without the binary, which is how ``BackendRegistry`` ended up empty on
+        any such machine. The search still happens, and still raises the same
+        error, at the point where the executable is actually needed.
+        """
+
+        if self._executable is None:
+            self._executable = self._find_executable()
+
+        return self._executable
+
+    @executable.setter
+    def executable(self, value: str | None) -> None:
+
+        self._executable = value
 
     def _find_executable(self) -> str:
         """
@@ -119,4 +143,6 @@ class SU2Solver:
 
     def __repr__(self):
 
-        return f"SU2Solver(" f"executable='{self.executable}'" f")"
+        # Reads the unresolved field: repr must not go looking for a binary,
+        # and must not raise on a machine where SU2 is absent.
+        return f"SU2Solver(" f"executable='{self._executable}'" f")"
