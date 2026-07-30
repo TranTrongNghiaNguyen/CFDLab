@@ -15,57 +15,85 @@ class DummyProvider(Provider):
         return True
 
 
-    def test_provider_manager():
+class GeometryProvider(Provider):
 
-        registry = ProviderRegistry()
+    @property
+    def name(self):
+        return "geometry"
 
-        registry.register(DummyProvider())
+    @property
+    def category(self):
+        return "geometry"
 
-        manager = ProviderManager(registry)
-
-        assert manager.available("dummy")
-
-
-    def test_provider_categories():
-
-        registry = ProviderRegistry()
-
-        registry.register(GeometryProvider())
-        registry.register(SolverProvider())
-
-        manager = ProviderManager(registry)
-
-        assert manager.categories() == [
-            "geometry",
-            "solver",
-        ]
+    def available(self):
+        return True
 
 
-    def test_provider_list():
+class SolverProvider(Provider):
 
-        registry = ProviderRegistry()
+    @property
+    def name(self):
+        return "solver"
 
-        geometry = GeometryProvider()
+    @property
+    def category(self):
+        return "solver"
 
-        registry.register(geometry)
-
-        manager = ProviderManager(registry)
-
-        assert manager.providers("geometry") == [
-            geometry
-        ]
+    def available(self):
+        return True
 
 
-    def test_manager_available_providers():
+def test_provider_manager():
 
-        registry = ProviderRegistry()
+    registry = ProviderRegistry()
 
-        geometry = GeometryProvider()
+    registry.register(DummyProvider())
 
-        registry.register(geometry)
+    manager = ProviderManager(registry)
 
-        manager = ProviderManager(registry)
+    assert manager.available("dummy")
 
-        assert manager.available_providers() == [
-            geometry
-        ]
+
+def test_provider_categories():
+
+    registry = ProviderRegistry()
+
+    registry.register(GeometryProvider())
+    registry.register(SolverProvider())
+
+    manager = ProviderManager(registry)
+
+    assert manager.categories() == [
+        "geometry",
+        "solver",
+    ]
+
+
+def test_provider_list():
+
+    registry = ProviderRegistry()
+
+    geometry = GeometryProvider()
+
+    registry.register(geometry)
+
+    manager = ProviderManager(registry)
+
+    assert manager.providers("geometry") == [
+        geometry
+    ]
+
+
+def test_manager_available_providers():
+
+    registry = ProviderRegistry()
+
+    geometry = GeometryProvider()
+
+    registry.register(geometry)
+
+    manager = ProviderManager(registry)
+
+    assert manager.available_providers() == [
+        geometry
+    ]

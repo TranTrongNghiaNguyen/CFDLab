@@ -1,5 +1,3 @@
-import pytest
-
 from cfdlab.mesh import MeshGenerator
 from cfdlab.mesh import MeshModel
 from cfdlab.mesh import MeshProvider
@@ -22,10 +20,11 @@ class DummyProvider(MeshProvider):
     ) -> MeshModel:
         return MeshModel(name="dummy")
 
-    def test_custom_provider():
 
-        provider = DummyProvider()
+def test_custom_provider():
 
-        generator = MeshGenerator(provider)
+    provider = DummyProvider()
 
-        assert generator.provider is provider
+    generator = MeshGenerator(provider)
+
+    assert generator.provider is provider

@@ -2,7 +2,6 @@ from pathlib import Path
 
 from cfdlab.su2 import SU2Backend
 from cfdlab.su2.config import SU2Config
-from cfdlab.su2.results import SU2Results
 
 
 class DummySolver:
@@ -19,64 +18,70 @@ class DummyCase:
         self.case_directory = Path(filename).parent
 
 
-    def test_backend_name():
+def test_backend_name():
 
-        backend = SU2Backend(
-            solver=DummySolver(),
-        )
+    backend = SU2Backend(
+        solver=DummySolver(),
+    )
 
-        assert backend.name == "su2"
-
-
-    def test_write_case(tmp_path):
-
-        cfg = tmp_path / "config.cfg"
-
-        case = DummyCase(cfg)
-        case.config["MACH_NUMBER"] = 0.5
-
-        backend = SU2Backend(
-            solver=DummySolver(),
-        )
-
-        backend.write_case(case)
-
-        assert cfg.exists()
+    assert backend.name == "su2"
 
 
-    def test_run_case(tmp_path):
+def test_write_case(tmp_path):
 
-        cfg = tmp_path / "config.cfg"
-        cfg.write_text("")
+    cfg = tmp_path / "config.cfg"
 
-        case = DummyCase(cfg)
+    case = DummyCase(cfg)
 
-        solver = DummySolver()
+    # SU2Config.validate() requires these two; a deck without them is not a
+    # runnable SU2 case.
+    case.config["SOLVER"] = "EULER"
+    case.config["MATH_PROBLEM"] = "DIRECT"
+    case.config["MACH_NUMBER"] = 0.5
 
-        backend = SU2Backend(
-            solver=solver,
-        )
+    backend = SU2Backend(
+        solver=DummySolver(),
+    )
 
-        backend.run(case)
+    backend.write_case(case)
 
-        assert solver.calls == [cfg]
+    assert cfg.exists()
 
-    def test_read_results(tmp_path):
 
-        history = tmp_path / "history.csv"
+def test_run_case(tmp_path):
 
-        history.write_text(
-            '"Iter","CL"\n'
-            "1,0.50\n"
-            "2,0.60\n"
-        )
+    cfg = tmp_path / "config.cfg"
+    cfg.write_text("")
 
-        case = DummyCase(tmp_path / "config.cfg")
+    case = DummyCase(cfg)
 
-        backend = SU2Backend(
-            solver=DummySolver(),
-        )
+    solver = DummySolver()
 
-        results = backend.read_results(case)
+    backend = SU2Backend(
+        solver=solver,
+    )
 
-        assert results.last("CL") == 0.60
+    backend.run(case)
+
+    assert solver.calls == [cfg]
+
+
+def test_read_results(tmp_path):
+
+    history = tmp_path / "history.csv"
+
+    history.write_text(
+        '"Iter","CL"\n'
+        "1,0.50\n"
+        "2,0.60\n"
+    )
+
+    case = DummyCase(tmp_path / "config.cfg")
+
+    backend = SU2Backend(
+        solver=DummySolver(),
+    )
+
+    results = backend.read_results(case)
+
+    assert results.last("CL") == 0.60

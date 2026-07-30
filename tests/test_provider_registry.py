@@ -64,54 +64,54 @@ class SolverProvider(Provider):
         return True
 
 
-    def test_categories():
+def test_categories():
 
-        registry = ProviderRegistry()
+    registry = ProviderRegistry()
 
-        registry.register(GeometryProvider())
-        registry.register(SolverProvider())
+    registry.register(GeometryProvider())
+    registry.register(SolverProvider())
 
-        assert registry.categories() == [
-            "geometry",
-            "solver",
-        ]
-
-
-    def test_providers_by_category():
-
-        registry = ProviderRegistry()
-
-        geometry = GeometryProvider()
-
-        registry.register(geometry)
-        registry.register(SolverProvider())
-
-        providers = registry.providers_by_category("geometry")
-
-        assert providers == [geometry]
+    assert registry.categories() == [
+        "geometry",
+        "solver",
+    ]
 
 
-    def test_available_providers():
+def test_providers_by_category():
 
-        registry = ProviderRegistry()
+    registry = ProviderRegistry()
 
-        registry.register(GeometryProvider())
-        registry.register(SolverProvider())
+    geometry = GeometryProvider()
 
-        providers = registry.available_providers()
+    registry.register(geometry)
+    registry.register(SolverProvider())
 
-        assert len(providers) == 2
+    providers = registry.providers_by_category("geometry")
+
+    assert providers == [geometry]
 
 
-    def test_available_geometry_providers():
+def test_available_providers():
 
-        registry = ProviderRegistry()
+    registry = ProviderRegistry()
 
-        geometry = GeometryProvider()
+    registry.register(GeometryProvider())
+    registry.register(SolverProvider())
 
-        registry.register(geometry)
-        registry.register(SolverProvider())
+    providers = registry.available_providers()
 
-        providers = registry.available_providers("geometry")
+    assert len(providers) == 2
 
-        assert providers == [geometry]
+
+def test_available_geometry_providers():
+
+    registry = ProviderRegistry()
+
+    geometry = GeometryProvider()
+
+    registry.register(geometry)
+    registry.register(SolverProvider())
+
+    providers = registry.available_providers("geometry")
+
+    assert providers == [geometry]

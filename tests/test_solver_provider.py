@@ -21,80 +21,73 @@ class DummySolverProvider(SolverProvider):
     def read_results(self, case):
         return {"status": "ok"}
 
-
-    def test_provider_name():
-
-        provider = DummySolverProvider()
-
-        assert provider.name == "dummy"
-
-
-    def test_write_case():
-
-        provider = DummySolverProvider()
-
-        case = {}
-
-        provider.write_case(case)
-
-        assert case["written"] is True
-
-
-    def test_run():
-
-        provider = DummySolverProvider()
-
-        case = {}
-
-        provider.run(case)
-
-        assert case["ran"] is True
-
-
-    def test_read_results():
-
-        provider = DummySolverProvider()
-
-        results = provider.read_results({})
-
-        assert results["status"] == "ok"
-
-
     def available(self) -> bool:
         return True
 
 
-    def test_supports_solve():
-        provider = DummySolverProvider()
+def test_provider_name():
 
-        assert provider.supports(SolverCapability.SOLVE)
+    provider = DummySolverProvider()
 
-
-    def test_does_not_support_unknown_capability():
-        provider = DummySolverProvider()
-
-        class DummyCapability:
-            pass
-
-        assert not provider.supports(DummyCapability())
+    assert provider.name == "dummy"
 
 
-    def test_supports_solve():
-        provider = DummySolverProvider()
+def test_write_case():
 
-        assert provider.supports(SolverCapability.SOLVE)
+    provider = DummySolverProvider()
 
+    case = {}
 
-    def test_capabilities_are_frozenset():
-        assert isinstance(
-            DummySolverProvider._CAPABILITIES,
-            frozenset,
-        )
+    provider.write_case(case)
+
+    assert case["written"] is True
 
 
-    def test_supports_returns_bool():
-        provider = DummySolverProvider()
+def test_run():
 
-        assert provider.supports(
-            SolverCapability.SOLVE,
-        ) is True
+    provider = DummySolverProvider()
+
+    case = {}
+
+    provider.run(case)
+
+    assert case["ran"] is True
+
+
+def test_read_results():
+
+    provider = DummySolverProvider()
+
+    results = provider.read_results({})
+
+    assert results["status"] == "ok"
+
+
+def test_supports_solve():
+    provider = DummySolverProvider()
+
+    assert provider.supports(SolverCapability.SOLVE)
+
+
+def test_does_not_support_unknown_capability():
+    provider = DummySolverProvider()
+
+    class DummyCapability:
+        pass
+
+    assert not provider.supports(DummyCapability())
+
+
+def test_capabilities_are_frozenset():
+    assert isinstance(
+        DummySolverProvider._CAPABILITIES,
+        frozenset,
+    )
+
+
+def test_supports_returns_bool():
+    provider = DummySolverProvider()
+
+    assert provider.supports(
+        SolverCapability.SOLVE,
+    ) is True
