@@ -1,111 +1,196 @@
 # CFDLab
 
-**A terminal-first CAE orchestrator.** You enter parameters; CFDLab passes them to the
-CAD, meshing, solver, and post-processing programs you already have installed, and
-re-runs only the steps your change affected.
+**A terminal-first CAE orchestration platform.** You define parameters and declare
+which programs to run; CFDLab resolves the dependency order, passes your parameters to
+each program, and re-runs only the stages affected by your last change.
 
-CFDLab **draws no CAD, generates no mesh, and solves no equations**. It is the conductor,
-not the orchestra. Gmsh meshes, SU2 solves, ParaView renders — CFDLab decides what to run,
-with which parameters, and in what order. Think ANSYS Workbench's dependency behaviour, in
-a terminal, over open-source tools.
+CFDLab **draws no CAD, generates no mesh, and solves no equations**.
+It is the conductor, not the orchestra.
+Gmsh meshes; SU2 or OpenFOAM solves; ParaView renders.
+CFDLab decides what to run, with which parameters, and in what order.
+
+---
+
+## What CFDLab does
+
+CFDLab is a CAE orchestration platform responsible for:
+
+- **Workflow orchestration** — a directed acyclic graph of stages (CAD → mesh → solve → post), run in dependency order
+- **Pipeline management** — re-runs only the nodes downstream of a changed parameter or file
+- **Artifact management** — tracks which files each stage produces and consumes; a stage that exits 0 without writing its declared output is recorded as failed
+- **Backend management** — every external program is declared as a command template; no CFDLab source changes are needed to add or remove a tool
+- **Scheduler** — independent nodes in the same graph wave run concurrently (`run -j N`)
+- **Study management** — parametric sweeps, iterative coupling loops (FSI, CHT, transient), grid convergence (Roache GCI), and closed-loop optimization
+- **Hot-reload** — saving the project file re-runs the affected stages automatically
+
+CFDLab does **not** replace:
+
+| Program | Role |
+|---|---|
+| SU2, OpenFOAM, Fluent | CFD solvers |
+| Abaqus, CalculiX, Ansys Mechanical | FEA solvers |
+| Gmsh, ICEM CFD, Pointwise | Mesh generators |
+| FreeCAD, NX, SOLIDWORKS | CAD modellers |
+| ParaView, Tecplot | Post-processing |
+
+Those programs perform the engineering computation. CFDLab orchestrates them.
+
+---
 
 ## Install
 
 ```bash
-pip install cfdlab
+pip install cfdlab                    # orchestrator only — stdlib, no compiled deps
+pip install "cfdlab[numerical]"       # + numpy, scipy, pandas
+pip install "cfdlab[geometry]"        # + gmsh, meshio, build123d
+pip install "cfdlab[visualization]"   # + matplotlib, pyvista
+pip install "cfdlab[all]"             # everything
 ```
 
-The orchestrator is **stdlib-only** — no compiled wheels, nothing to break. The scientific
-stack is optional, and only needed for the analysis subpackages:
+Requires Python 3.12 or later, Linux.
 
-```bash
-pip install "cfdlab[numerical]"     # numpy, scipy, pandas
-pip install "cfdlab[geometry]"      # gmsh, meshio, build123d
-pip install "cfdlab[visualization]" # matplotlib, pyvista
-pip install "cfdlab[all]"           # everything above
-```
-
-CFDLab ships no CAE software. Install Gmsh, SU2, FreeCAD, or OpenFOAM yourself and point
-CFDLab at them.
+---
 
 ## Quick start
 
-Describe your case in one file:
+**1. Write a project file.**
 
 ```toml
+# project.toml
+
+[parameters.geometry]
+chord = 1.0
+
 [parameters.mesh]
 size = 0.01
 
 [parameters.solve]
 mach = 0.3
 
-[backends.gmsh]
-command = ["gmsh", "wing.step", "-clmax", "{mesh.size}", "-3", "-o", "mesh.su2"]
+[workflow]
+cad   = "freecad_backend"
+mesh  = "gmsh_backend"
+solve = "su2_backend"
 
-[backends.su2]
-command = ["SU2_CFD", "case.cfg"]
+[backends.freecad_backend]
+command = ["FreeCADCmd", "wing.py", "--chord", "{geometry.chord}"]
 
-[[nodes]]
-id = "mesh"
-stage = "mesh"
-backend = "gmsh"
-produces = ["mesh.su2"]
+[backends.gmsh_backend]
+command = ["gmsh", "wing.step", "-clmax", "{mesh.size}", "-3", "-o", "wing.su2"]
 
-[[nodes]]
-id = "solve"
-stage = "solve"
-backend = "su2"
-depends_on = ["mesh"]
-consumes = ["mesh.su2"]
-produces = ["flow.dat"]
+[backends.su2_backend]
+command = ["SU2_CFD", "euler.cfg"]
 ```
 
-Then drive it:
+**2. Start the orchestrator.**
 
 ```bash
 cfdlab-orchestrator project.toml
 ```
 
-```text
-cfdlab> doctor                # is every program actually on PATH?
-cfdlab> run                   # mesh, then solve
-cfdlab> set mesh.size 0.005   # only mesh and solve re-run — CAD is untouched
-cfdlab> resume                # continue after a crash; keep the finished mesh
+**3. Use the interactive prompt.**
+
+```
+cfdlab> doctor               # check every declared program is on PATH
+cfdlab> run                  # CAD → mesh → solve in dependency order
+cfdlab> set mesh.size 0.005  # only mesh and solve re-run; CAD is not touched
+cfdlab> resume               # continue after a crash; the finished mesh is kept
+cfdlab> loop fsi_group       # FSI/CHT coupling until convergence
+cfdlab> sweep                # parametric study (requires [study] in project file)
+cfdlab> converge             # Roache GCI grid convergence
+cfdlab> optimize             # closed-loop design search
 ```
 
-Adding a program means writing its command line. Removing one means deleting that line.
-No CFDLab code changes.
+---
 
-## What it does
+## Architecture overview
 
-| Capability | What it means in practice |
+```
+project.toml
+     │
+     ▼
+┌──────────────┐     parameters + command template
+│   Config     │ ──────────────────────────────────────────┐
+│   loader     │                                           │
+└──────┬───────┘                                           ▼
+       │                                        ┌─────────────────────┐
+       ▼                                        │  Backend Registry   │
+┌──────────────┐  DAG  ┌────────────────────┐   │  (command resolvers)│
+│  Workflow    │──────▶│  Dependency Graph  │   └──────────┬──────────┘
+│  Graph       │       │  (nodes, waves)    │              │
+└──────────────┘       └────────┬───────────┘              │
+                                │ execution waves           │
+                                ▼                           ▼
+                       ┌────────────────┐        ┌──────────────────┐
+                       │   Scheduler    │        │  Subprocess      │
+                       │  (parallel -j) │───────▶│  executor        │
+                       └────────┬───────┘        └──────────────────┘
+                                │
+                    ┌───────────┼──────────────┐
+                    ▼           ▼              ▼
+              ┌─────────┐ ┌─────────┐  ┌──────────────┐
+              │Artifacts│ │  State  │  │  Streaming   │
+              │(digest, │ │(resume) │  │  logs        │
+              │ staleness│└─────────┘  └──────────────┘
+              └─────────┘
+```
+
+CFDLab resolves parameters into exact argument vectors before launching any process.
+Nothing is passed through a shell, so parameter values are never interpreted as shell code.
+
+---
+
+## Key capabilities
+
+| Capability | Description |
 |---|---|
-| Dependency graph | Change a mesh parameter and the CAD step is not re-run; the solve is |
-| Hot-reload | Save the project file and the affected steps re-run on their own |
-| `resume` | A crashed overnight solve does not cost you the eight-hour mesh |
-| `[[loops]]` | Two-way FSI/CHT coupling, and transient time marching |
-| Artifact contracts | A program that exits 0 without writing its file is recorded as failed |
-| Units | `set chord 250 mm` reaches a metre-based model as `0.25`; wrong dimensions are refused |
-| `sweep` | Parametric studies and DOE, each case in its own directory |
-| `converge` | Grid convergence with Roache's GCI — a coefficient from one mesh is not a result |
-| `optimize` | Closed-loop design search driven by your solver |
-| Streaming logs | `tail -f logs/solve.out.log` while the solver runs |
+| Dependency graph | Only the affected nodes and everything downstream re-run when a parameter changes |
+| Hot-reload | Saving the project file re-runs the affected stages on a background thread |
+| `resume` | Continues an interrupted run from recorded state; finished stages are not re-run |
+| `[[loops]]` | Iterative coupling loops for FSI, CHT, or transient time-marching |
+| Artifact contracts | A stage that exits 0 without writing its declared output is failed, not silently skipped |
+| Units | `set chord 250 mm` reaches a metre-based model as `0.25`; out-of-range values refused before any program starts |
+| `sweep` | Parametric DOE, each case in its own directory, results in a CSV |
+| `converge` | Grid convergence study using Roache's Grid Convergence Index |
+| `optimize` | Closed-loop design search driven by your solver output |
+| Streaming logs | Every stage writes stdout/stderr to `logs/` as produced |
+| Parallel execution | Independent nodes run concurrently with `run -j N` |
+| `doctor` | Pre-flight check that every declared program is found on PATH |
+
+---
 
 ## Documentation
 
-[Full user guide](docs/orchestrator_guide.md) — bilingual (Tiếng Việt + English), covering
-project files, connecting your installed software, presets, units, and every command.
+| Document | Description |
+|---|---|
+| [Installation](docs/user-guide/installation.md) | System requirements, install options |
+| [Quick start](docs/user-guide/quickstart.md) | Running your first project in five minutes |
+| [Project layout](docs/user-guide/project-layout.md) | Directory structure, file conventions |
+| [Workflow guide](docs/user-guide/workflow.md) | Parameters, dependency graph, hot-reload, resume |
+| [Configuration reference](docs/user-guide/configuration.md) | Every field in `project.toml` |
+| [CLI reference](docs/user-guide/cli.md) | Every command, flag, and option |
+| [Connecting open-source software](docs/user-guide/connecting-opensource.md) | Gmsh, SU2, OpenFOAM, FreeCAD, CalculiX, ParaView |
+| [Connecting commercial software](docs/user-guide/connecting-commercial.md) | ANSYS, Abaqus, NX, SOLIDWORKS, Pointwise, Tecplot |
+| [Code reference](docs/user-guide/code-reference.md) | Reusable patterns and snippets |
+| [Troubleshooting](docs/user-guide/troubleshooting.md) | Common errors and how to fix them |
+| [Architecture](docs/architecture/overview.md) | System design and internals |
+| [Developer guide](docs/developer-guide.md) | Contributing, conventions, test strategy |
+| [Release guide](docs/release-guide.md) | Full release process |
+| [Backend SDK](docs/backend-sdk.md) | Adding support for a new program |
 
-## Beyond the orchestrator
+---
 
-The repository also contains research subpackages for geometry, airfoils, meshing, and SU2
-automation. These need the extras above and are at varying maturity; the orchestrator is
-the part that is packaged and documented for use.
+## Examples
+
+The `examples/orchestrator/` directory contains ready-to-run project files:
+
+- `project.toml` — demo using `echo`, no CAE software required
+- `project.su2.toml` — NACA airfoil with Gmsh + SU2
+- `project.openfoam.toml` — external aerodynamics with OpenFOAM
+- `project.fsi.toml` — two-way FSI loop (preCICE + SU2 + CalculiX)
+
+---
 
 ## Project status
 
-v1.2.0, in development. 2007 automated tests. Python 3.12+. Linux.
-
-## License
-
-MIT
+v1.2.0. 2007 automated tests. Python 3.12+. Linux. MIT license.
