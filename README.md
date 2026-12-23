@@ -1,13 +1,16 @@
 # CFDLab
 
-**A terminal-first CAE orchestration platform.** You define parameters and declare
-which programs to run; CFDLab resolves the dependency order, passes your parameters to
-each program, and re-runs only the stages affected by your last change.
+**A terminal-first workflow orchestrator for computational engineering.**
 
-CFDLab **draws no CAD, generates no mesh, and solves no equations**.
-It is the conductor, not the orchestra.
-Gmsh meshes; SU2 or OpenFOAM solves; ParaView renders.
-CFDLab decides what to run, with which parameters, and in what order.
+CFDLab connects CAD, meshing, simulation, and post-processing tools into one
+reproducible project. You define parameters and declare the programs to run;
+CFDLab resolves dependencies, passes parameters to each stage, and re-runs the
+work affected by each change.
+
+CFDLab is designed as the conductor, not the engine: Gmsh generates meshes,
+SU2 or OpenFOAM solves CFD problems, and ParaView handles visualization.
+CFDLab coordinates the workflow, tracks artifacts and state, and keeps
+independent tools working from a consistent project file.
 
 ---
 
